@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NutriPet - ผู้ช่วยอาหารเพื่อสุขภาพ</title>
+<style>
+/* ============ RESET & BASE ============ */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --primary: #4ADE80;
+  --primary-dark: #22C55E;
+  --secondary: #FB923C;
+  --bg: #FFFFFF;
+  --bg-soft: #F9FAFB;
+  --text: #111827;
+  --text-soft: #6B7280;
+  --text-light: #9CA3AF;
+  --border: #F3F4F6;
+  --success: #22C55E;
+  --warning: #FACC15;
+  --danger: #EF4444;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+  --shadow: 0 4px 20px rgba(0,0,0,0.06);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.1);
+}
+html, body {
+  font-family: "Sukhumvit Set", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+  background: #000;
+  color: var(--text);
+  overflow: hidden;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ APP CONTAINER ============ */
+.app-frame {
+  max-width: 440px;
+  margin: 0 auto;
+  height: 100vh;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,0,0,0.2);
+}
+@media (min-width: 500px) {
+  body { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#0f172a,#1e293b); }
+  .app-frame { height: 92vh; max-height: 900px; border-radius: 40px; border: 8px solid #111; }
+}
+
+/* ============ SCREENS ============ */
+.screen {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideIn 0.35s cubic-bezier(.4,0,.2,1);
+}
+.screen.active { display: flex; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ SPLASH ============ */
+#splash {
+  background: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+  align-items: center; justify-content: center;
+  color: white;
+}
+.splash-logo {
+  width: 120px; height: 120px;
+  background: white; border-radius: 36px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 70px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: bounce 1.2s ease-in-out infinite alternate;
+}
+@keyframes bounce {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-12px) rotate(3deg); }
+}
+.splash-title { font-size: 36px; font-weight: 800; margin-top: 24px; letter-spacing: -1px; }
+.splash-tag { font-size: 15px; opacity: 0.9; margin-top: 8px; }
+.splash-loader {
+  margin-top: 40px; width: 40px; height: 40px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ LOGIN ============ */
+#login {
+  padding: 60px 28px 30px;
+  background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 60%);
+  overflow-y: auto;
+}
+.login-logo {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; margin: 0 auto 20px;
+  box-shadow: 0 12px 30px rgba(74,222,128,0.4);
+}
+.login-title { font-size: 28px; font-weight: 800; text-align: center; letter-spacing: -0.5px; }
+.login-sub { text-align: center; color: var(--text-soft); margin-top: 6px; font-size: 14px; }
+.input-group { margin-top: 16px; }
+.input-label { font-size: 13px; font-weight: 600; color: var(--text-soft); margin-bottom: 6px; display: block; }
+.input {
+  width: 100%; padding: 14px 16px;
+  background: var(--bg-soft);
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  font-size: 15px; font-family: inherit;
+  transition: all 0.2s;
+}
+.input:focus { outline: none; border-color: var(--primary); background: white; }
+.btn {
+  width: 100%; padding: 15px;
+  background: var(--text); color: white;
+  border: none; border-radius: 14px;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: transform 0.15s;
+  font-family: inherit;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 8px 20px rgba(74,222,128,0.35); }
+.btn-secondary { background: white; color: var(--text); border: 1.5px solid var(--border); }
+.btn-google { background: white; color: var(--text); border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--text-light); font-size: 13px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.btn-margin { margin-top: 12px; }
+.guest-link { text-align: center; margin-top: 20px; color: var(--text-soft); font-size: 14px; }
+.guest-link b { color: var(--primary-dark); cursor: pointer; }
+
+/* ============ ONBOARDING ============ */
+#onboarding { padding: 50px 24px 110px; overflow-y: auto; }
+.ob-progress {
+  display: flex; gap: 5px; margin-bottom: 22px;
+}
+.ob-progress div {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: var(--border); transition: background 0.3s;
+}
+.ob-progress div.done { background: var(--primary); }
+.ob-step { display: none; }
+.ob-step.active { display: block; animation: slideIn 0.4s; }
+.ob-emoji { font-size: 56px; text-align: center; margin-bottom: 12px; }
+.ob-title { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; text-align: center; }
+.ob-sub { color: var(--text-soft); margin-top: 6px; font-size: 14px; text-align: center; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.choice {
+  background: var(--bg-soft); border: 2px solid transparent;
+  padding: 22px 16px; border-radius: 18px;
+  text-align: center; cursor: pointer; transition: all 0.2s;
+}
+.choice:active { transform: scale(0.96); }
+.choice.selected { background: #F0FDF4; border-color: var(--primary); }
+.choice-emoji { font-size: 34px; }
+.choice-label { font-weight: 600; margin-top: 6px; font-size: 13px; }
+.choice-list { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+.choice-row {
+  background: var(--bg-soft); border: 2px solid transparent;
+  padding: 16px; border-radius: 16px;
+  display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.2s;
+}
+.choice-row:active { transform: scale(0.98); }
+.choice-row.selected { background: #F0FDF4; border-color: var(--primary); }
+.choice-row .row-emo { font-size: 30px; }
+.choice-row .row-text b { display: block; font-weight: 700; font-size: 14px; }
+.choice-row .row-text span { font-size: 12px; color: var(--text-soft); }
+.budget-display {
+  background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
+  padding: 26px; border-radius: 22px; margin: 22px 0; text-align: center;
+}
+.budget-amount { font-size: 42px; font-weight: 800; color: var(--primary-dark); letter-spacing: -1px; }
+.budget-label { color: var(--text-soft); font-size: 13px; margin-top: 4px; }
+input[type=range] { width: 100%; accent-color: var(--primary); }
+.ob-btn-fixed { position: fixed; bottom: 24px; left: 24px; right: 24px; max-width: 392px; margin: 0 auto; }
+.bmi-card {
+  background: linear-gradient(135deg, #4ADE80, #22C55E);
+  border-radius: 22px; padding: 22px;
+  color: white; margin-top: 18px;
+  text-align: center;
+}
+.bmi-num { font-size: 44px; font-weight: 800; letter-spacing: -1px; }
+.bmi-label { font-size: 13px; opacity: 0.9; }
+.bmi-status { display: inline-block; background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 8px;}
+.bmi-row { display: flex; gap: 10px; margin-top: 18px; }
+.bmi-mini {
+  flex: 1; background: rgba(255,255,255,0.15); border-radius: 14px; padding: 12px;
+  text-align: center;
+}
+.bmi-mini .lbl { font-size: 11px; opacity: 0.85; }
+.bmi-mini .val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+.dual-input { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gender-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+
+/* ============ TOP NAV ============ */
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px 12px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-logo {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.searchbar {
+  flex: 1; background: var(--bg-soft);
+  padding: 10px 14px; border-radius: 12px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--text-soft);
+  border: none; font-family: inherit; text-align: left;
+  cursor: pointer;
+}
+.icon-btn {
+  width: 38px; height: 38px; background: var(--bg-soft);
+  border: none; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; position: relative;
+}
+.icon-btn .dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 8px; height: 8px; background: var(--danger);
+  border-radius: 50%; border: 2px solid white;
+}
+
+/* ============ HERO LOCATION ============ */
+.location-hero {
+  padding: 14px 18px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: white;
+}
+.location-hero .label { font-size: 12px; color: var(--text-soft); }
+.location-hero .place { font-size: 15px; font-weight: 700; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+
+/* ============ FEED ============ */
+.feed-content { flex: 1; overflow-y: auto; padding-bottom: 100px; }
+
+.ai-banner {
+  margin: 12px 14px;
+  background: linear-gradient(135deg, #1F2937, #111827);
+  color: white; padding: 16px;
+  border-radius: 20px;
+  display: flex; gap: 12px; align-items: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.ai-banner-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.ai-banner-text { flex: 1; min-width: 0; }
+.ai-banner-title { font-size: 13px; font-weight: 700; }
+.ai-banner-msg { font-size: 12px; opacity: 0.85; margin-top: 3px; line-height: 1.4; }
+
+.filter-chips {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding: 8px 14px 12px;
+  scrollbar-width: none;
+}
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; padding: 8px 14px;
+  background: var(--bg-soft); border-radius: 20px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid transparent; transition: all 0.2s;
+  white-space: nowrap;
+}
+.chip.active { background: var(--text); color: white; border-color: var(--text); }
+
+.rest-post {
+  background: white; margin: 0 14px 16px;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  animation: fadeUp 0.4s;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rest-post-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px 10px; cursor: pointer;
+}
+.rest-post-avatar {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+  background: linear-gradient(135deg, #FED7AA, #FDBA74);
+}
+.rest-post-info { flex: 1; min-width: 0; }
+.rest-post-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 4px; }
+.verified { color: #3B82F6; font-size: 13px; }
+.rest-post-meta { font-size: 12px; color: var(--text-light); margin-top: 2px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;}
+.rest-post-meta .dot-sep { width: 3px; height: 3px; background: var(--text-light); border-radius: 50%; }
+
+.carousel {
+  position: relative;
+  width: 100%; height: 280px;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+.carousel-track {
+  display: flex; height: 100%;
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+}
+.carousel-slide {
+  min-width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 100px;
+  position: relative;
+}
+.carousel-label {
+  position: absolute; bottom: 14px; left: 14px;
+  background: rgba(0,0,0,0.5); color: white;
+  padding: 5px 12px; border-radius: 14px;
+  font-size: 12px; font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+.carousel-dots {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 5px;
+}
+.carousel-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+  transition: all 0.2s;
+}
+.carousel-dot.active { background: white; width: 18px; border-radius: 3px; }
+.carousel-counter {
+  position: absolute; top: 14px; right: 14px;
+  background: rgba(0,0,0,0.5); color: white;
+  padding: 4px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+.health-badge {
+  position: absolute; top: 14px; left: 14px;
+  padding: 6px 12px; border-radius: 20px;
+  background: white; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+  box-shadow: var(--shadow);
+}
+.health-badge .light { width: 8px; height: 8px; border-radius: 50%; }
+.light-green { background: var(--success); box-shadow: 0 0 8px var(--success); }
+.light-yellow { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+.light-red { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+.rest-post-actions {
+  display: flex; gap: 18px; padding: 12px 16px 6px;
+  font-size: 22px; color: var(--text);
+  align-items: center;
+}
+.rest-post-actions span { cursor: pointer; transition: transform 0.15s; }
+.rest-post-actions span:active { transform: scale(0.85); }
+.rest-post-actions .save { margin-left: auto; }
+.rest-post-likes { font-weight: 700; font-size: 13px; padding: 0 16px 6px; }
+.rest-post-body { padding: 4px 16px 14px; font-size: 14px; line-height: 1.5; }
+.rest-post-body b { font-weight: 700; }
+
+.promo-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+  color: #B45309;
+  padding: 6px 12px; border-radius: 10px;
+  font-size: 12px; font-weight: 700;
+  margin-top: 10px;
+}
+
+.health-meta-row {
+  display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.health-tag {
+  font-size: 11px; font-weight: 600; padding: 4px 9px;
+  background: var(--bg-soft); border-radius: 8px;
+  color: var(--text-soft);
+}
+.health-tag.green { background: #DCFCE7; color: var(--primary-dark); }
+.health-tag.yellow { background: #FEF9C3; color: #A16207; }
+.health-tag.red { background: #FEE2E2; color: #B91C1C; }
+
+.view-store-btn {
+  width: 100%; margin-top: 12px;
+  padding: 12px; background: var(--bg-soft);
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 14px;
+  cursor: pointer; font-family: inherit;
+  transition: all 0.15s;
+}
+.view-store-btn:active { transform: scale(0.98); }
+
+.action-row-btns {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+}
+.action-row-btns button {
+  padding: 11px;
+  border: none; border-radius: 12px;
+  font-weight: 700; font-size: 13px;
+  cursor: pointer; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.action-row-btns .map-btn { background: linear-gradient(135deg,var(--primary),var(--primary-dark)); color: white; }
+.action-row-btns .view-btn { background: var(--bg-soft); color: var(--text); }
+
+/* ============ BOTTOM NAV ============ */
+.bottom-nav {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  display: flex; justify-content: space-around;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 8px 4px 18px;
+  z-index: 100;
+}
+.nav-item {
+  flex: 1; padding: 8px 4px; text-align: center;
+  cursor: pointer; color: var(--text-light); transition: color 0.2s;
+  background: none; border: none; font-family: inherit;
+}
+.nav-item.active { color: var(--primary-dark); }
+.nav-item .nav-icon { font-size: 22px; display: block; }
+.nav-item .nav-label { font-size: 10px; font-weight: 600; margin-top: 2px; }
+
+/* ============ AI FLOATING ============ */
+.ai-float {
+  position: absolute; bottom: 90px; right: 20px;
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 50%; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(74,222,128,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; z-index: 90;
+  animation: float 3s ease-in-out infinite;
+  border: none;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.ai-float .badge {
+  position: absolute; top: -2px; right: -2px;
+  background: var(--danger); color: white;
+  font-size: 11px; font-weight: 700;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid white;
+}
+
+/* ============ MODAL ============ */
+.modal-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200; display: none;
+  align-items: flex-end;
+  animation: fadeIn 0.2s;
+}
+.modal-overlay.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: white; width: 100%;
+  border-radius: 28px 28px 0 0;
+  padding: 24px; animation: slideUp 0.3s;
+  max-height: 85vh; overflow-y: auto;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  width: 40px; height: 4px; background: var(--border);
+  border-radius: 2px; margin: 0 auto 16px;
+}
+.alert-icon {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin: 0 auto 16px;
+}
+.alert-title { font-size: 20px; font-weight: 800; text-align: center; }
+.alert-msg { color: var(--text-soft); text-align: center; margin-top: 8px; font-size: 14px; line-height: 1.6; }
+.alert-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+/* ============ HEADER WITH BACK ============ */
+.page-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  background: white; position: sticky; top: 0; z-index: 50;
+}
+.back-btn {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: var(--bg-soft); border: none; cursor: pointer; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.page-header h2 { font-size: 16px; font-weight: 700; flex: 1; }
+
+/* ============ DISCOVER ============ */
+.page-content { flex: 1; overflow-y: auto; padding: 16px 18px 100px; }
+.section-title { font-size: 16px; font-weight: 800; margin: 16px 0 10px; }
+
+.surprise-card {
+  background: linear-gradient(135deg, #FB923C, #F97316);
+  color: white; padding: 18px;
+  border-radius: 20px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer; box-shadow: 0 10px 30px rgba(251,146,60,0.3);
+}
+.surprise-card .emo { font-size: 40px; }
+.surprise-card h3 { font-size: 16px; font-weight: 800; }
+.surprise-card p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+
+.dna-card {
+  background: linear-gradient(135deg, #1F2937, #111827);
+  color: white; padding: 20px;
+  border-radius: 22px; margin-bottom: 18px;
+}
+.dna-card h3 { font-size: 15px; font-weight: 700; }
+.dna-score {
+  display: flex; align-items: center; gap: 14px; margin-top: 14px;
+}
+.dna-circle {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: conic-gradient(var(--primary) 0deg 295deg, rgba(255,255,255,0.1) 295deg 360deg);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; position: relative;
+}
+.dna-circle::before {
+  content: ''; position: absolute; inset: 8px;
+  background: #1F2937; border-radius: 50%;
+}
+.dna-circle span { position: relative; font-weight: 800; font-size: 18px; }
+.dna-info { flex: 1; font-size: 12px; line-height: 1.6; opacity: 0.9; }
+.dna-info b { color: var(--primary); }
+.dna-cats { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 14px; }
+.dna-cat { text-align: center; padding: 10px 4px; background: rgba(255,255,255,0.06); border-radius: 12px; }
+.dna-cat-emo { font-size: 22px; }
+.dna-cat-name { font-size: 10px; opacity: 0.8; margin-top: 2px; }
+.dna-cat-val { font-size: 13px; font-weight: 800; margin-top: 2px; color: var(--primary); }
+
+.restaurant-card {
+  background: white; border-radius: 18px;
+  padding: 14px; margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex; gap: 12px; cursor: pointer;
+  transition: transform 0.15s;
+}
+.restaurant-card:active { transform: scale(0.98); }
+.rest-img-sm {
+  width: 76px; height: 76px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; flex-shrink: 0;
+}
+.rest-info-sm { flex: 1; min-width: 0; }
+.rest-name-sm { font-weight: 700; font-size: 15px; }
+.rest-meta-sm { font-size: 12px; color: var(--text-soft); margin-top: 3px; }
+.rest-tags-sm { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+/* ============ MAP ============ */
+#map .topbar { z-index: 60; }
+.map-container {
+  flex: 1; position: relative; overflow: hidden;
+  background: #E8F0E8;
+}
+.map-canvas {
+  position: absolute; inset: 0;
+  background:
+    /* Faux park */
+    radial-gradient(ellipse at 20% 30%, #BBF7D0 0%, transparent 18%),
+    radial-gradient(ellipse at 75% 65%, #BBF7D0 0%, transparent 14%),
+    radial-gradient(ellipse at 90% 15%, #BBF7D0 0%, transparent 10%),
+    /* roads (pale) */
+    linear-gradient(0deg, transparent 49.5%, #E5E7EB 49.5% 50.5%, transparent 50.5%),
+    linear-gradient(90deg, transparent 24.5%, #E5E7EB 24.5% 25.5%, transparent 25.5%),
+    linear-gradient(90deg, transparent 74.5%, #E5E7EB 74.5% 75.5%, transparent 75.5%),
+    linear-gradient(45deg, transparent 39.5%, #E5E7EB 39.5% 40.5%, transparent 40.5%),
+    linear-gradient(135deg, transparent 39.5%, #E5E7EB 39.5% 40.5%, transparent 40.5%),
+    /* base */
+    linear-gradient(180deg, #F0FDF4, #ECFDF5);
+}
+.map-canvas::before {
+  content: ''; position: absolute;
+  inset: 30% 35% 30% 35%;
+  background: rgba(74,222,128,0.08);
+  border: 2px dashed rgba(34,197,94,0.3);
+  border-radius: 30%;
+}
+.map-label {
+  position: absolute; font-size: 10px; color: rgba(0,0,0,0.4);
+  font-weight: 700; pointer-events: none;
+}
+.map-label.l1 { top: 18%; left: 12%; }
+.map-label.l2 { top: 58%; left: 78%; }
+.map-label.l3 { top: 38%; left: 45%; color: rgba(34,197,94,0.6); font-size: 11px; }
+
+.map-pin {
+  position: absolute;
+  width: 38px; height: 38px;
+  border-radius: 50% 50% 50% 0;
+  transform: translate(-50%, -100%) rotate(-45deg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  transition: transform 0.2s;
+  border: 3px solid white;
+  z-index: 5;
+}
+.map-pin:active { transform: translate(-50%,-100%) rotate(-45deg) scale(0.92); }
+.map-pin .pin-emo {
+  transform: rotate(45deg);
+  font-size: 18px;
+}
+.map-pin.green { background: var(--primary-dark); }
+.map-pin.yellow { background: var(--warning); }
+.map-pin.red { background: var(--danger); }
+
+.map-pin.selected { z-index: 10; transform: translate(-50%,-100%) rotate(-45deg) scale(1.15); }
+
+.user-pin {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%,-50%);
+  z-index: 6;
+}
+.user-pin .pulse {
+  width: 60px; height: 60px;
+  background: rgba(59,130,246,0.25);
+  border-radius: 50%;
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%,-50%);
+  animation: pulse 2s ease-in-out infinite;
+}
+.user-pin .core {
+  width: 22px; height: 22px;
+  background: #3B82F6;
+  border-radius: 50%;
+  border: 4px solid white;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+@keyframes pulse {
+  0% { transform: translate(-50%,-50%) scale(0.6); opacity: 1;}
+  100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0;}
+}
+
+.map-route {
+  position: absolute;
+  pointer-events: none; z-index: 4;
+}
+
+.map-controls {
+  position: absolute; right: 14px; top: 70px;
+  display: flex; flex-direction: column; gap: 8px; z-index: 20;
+}
+.map-ctrl {
+  width: 42px; height: 42px;
+  background: white; border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.map-filter-bar {
+  position: absolute; top: 70px; left: 0; right: 60px;
+  z-index: 15;
+  padding: 0 14px;
+}
+.map-filter-bar .filter-chips {
+  background: white;
+  padding: 10px 12px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.map-legend {
+  position: absolute; bottom: 230px; left: 14px; z-index: 18;
+  background: white; padding: 10px 12px;
+  border-radius: 14px; box-shadow: var(--shadow);
+  font-size: 11px; font-weight: 600;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.map-legend > div { display: flex; align-items: center; gap: 6px; }
+.map-legend .lg-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.map-preview-card {
+  position: absolute;
+  bottom: 16px; left: 14px; right: 14px;
+  background: white; border-radius: 22px;
+  box-shadow: 0 -4px 30px rgba(0,0,0,0.12);
+  padding: 16px;
+  z-index: 50;
+  animation: slideUp 0.3s;
+  display: none;
+}
+.map-preview-card.active { display: block; }
+.mp-head { display: flex; gap: 12px; align-items: flex-start; }
+.mp-emo {
+  width: 60px; height: 60px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; flex-shrink: 0;
+}
+.mp-info { flex: 1; min-width: 0; }
+.mp-name { font-weight: 800; font-size: 16px; }
+.mp-rating { font-size: 12px; color: var(--text-soft); margin-top: 3px; }
+.mp-rating .star-y { color: var(--warning); }
+.mp-close {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--bg-soft); border: none; cursor: pointer; font-size: 14px;
+  flex-shrink: 0;
+}
+.mp-distance-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px; margin-top: 12px;
+}
+.mp-dist-box {
+  background: var(--bg-soft);
+  padding: 10px 8px; border-radius: 12px;
+  text-align: center;
+}
+.mp-dist-box .lbl { font-size: 10px; color: var(--text-soft); }
+.mp-dist-box .val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+.mp-dist-box .emo { font-size: 16px; margin-bottom: 2px; }
+.mp-promo {
+  background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+  color: #92400E; padding: 8px 12px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; margin-top: 10px;
+}
+.mp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.mp-actions button {
+  padding: 11px; border: none; border-radius: 12px;
+  font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit;
+}
+.mp-route-btn { background: var(--text); color: white; }
+.mp-view-btn { background: linear-gradient(135deg,var(--primary),var(--primary-dark)); color: white; }
+
+.route-info-bar {
+  position: absolute; top: 70px; left: 14px; right: 14px;
+  background: linear-gradient(135deg, #1F2937, #111827);
+  color: white; padding: 14px 16px; border-radius: 16px;
+  z-index: 30; display: none;
+  box-shadow: var(--shadow-lg);
+  animation: slideIn 0.3s;
+}
+.route-info-bar.active { display: block; }
+.route-info-bar .head { display: flex; justify-content: space-between; align-items: center; }
+.route-info-bar .head b { font-size: 14px; }
+.route-info-bar .close {
+  background: rgba(255,255,255,0.15); border: none; color: white;
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px;
+}
+.route-info-bar .row {
+  display: flex; gap: 18px; margin-top: 10px;
+  font-size: 12px;
+}
+.route-info-bar .row b { font-size: 14px; display: block; }
+.route-info-bar .row span { opacity: 0.7; font-size: 10px; }
+
+/* ============ RESTAURANT DETAIL ============ */
+.detail-cover {
+  height: 220px;
+  background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 110px; position: relative;
+}
+.detail-back, .detail-share {
+  position: absolute; top: 14px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+  border: none; color: white; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5;
+}
+.detail-back { left: 14px; }
+.detail-share { right: 14px; }
+
+.detail-content {
+  flex: 1; overflow-y: auto;
+  padding: 0 0 100px;
+  background: white;
+  border-radius: 28px 28px 0 0;
+  margin-top: -28px; position: relative; z-index: 2;
+}
+.detail-info-block { padding: 22px 18px 16px; }
+.detail-name { font-size: 22px; font-weight: 800; }
+.detail-meta-row {
+  display: flex; gap: 14px; margin-top: 10px;
+  font-size: 13px; color: var(--text-soft);
+  flex-wrap: wrap; align-items: center;
+}
+.detail-rating { display: flex; align-items: center; gap: 4px; }
+.detail-rating .star-y { color: var(--warning); }
+.detail-desc { margin-top: 12px; font-size: 14px; line-height: 1.6; color: var(--text-soft); }
+.detail-hours {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 6px 12px;
+  background: #DCFCE7; color: var(--primary-dark);
+  border-radius: 10px; font-size: 12px; font-weight: 700;
+}
+
+.distance-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px; margin: 14px 0;
+}
+.dist-box {
+  background: var(--bg-soft);
+  padding: 14px 10px; border-radius: 14px;
+  text-align: center;
+}
+.dist-box .emo { font-size: 22px; }
+.dist-box .lbl { font-size: 11px; color: var(--text-soft); margin-top: 4px; }
+.dist-box .val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+.detail-promo {
+  margin: 0 18px 16px;
+  background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+  padding: 14px; border-radius: 16px;
+  display: flex; gap: 10px; align-items: center;
+}
+.detail-promo-icon { font-size: 28px; }
+.detail-promo-text { flex: 1; font-size: 13px; line-height: 1.4; color: #92400E; }
+.detail-promo-text b { color: #78350F; }
+
+.tabs {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 18px;
+  position: sticky; top: 0; background: white; z-index: 5;
+}
+.tab {
+  padding: 14px 0; margin-right: 22px;
+  font-weight: 700; font-size: 14px; cursor: pointer;
+  color: var(--text-soft);
+  border-bottom: 2.5px solid transparent;
+  transition: all 0.2s;
+}
+.tab.active { color: var(--text); border-bottom-color: var(--primary); }
+
+.tab-content { padding: 16px 18px; display: none; }
+.tab-content.active { display: block; }
+
+.menu-card {
+  display: flex; gap: 12px; padding: 14px 0;
+  border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.menu-card:active { opacity: 0.7; }
+.menu-img {
+  width: 90px; height: 90px; border-radius: 14px;
+  background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44px; flex-shrink: 0; position: relative;
+}
+.menu-img .light {
+  position: absolute; top: 6px; right: 6px;
+  width: 14px; height: 14px; border-radius: 50%; border: 2px solid white;
+}
+.menu-info { flex: 1; min-width: 0; }
+.menu-name { font-weight: 700; font-size: 15px; }
+.menu-desc { font-size: 12px; color: var(--text-soft); margin-top: 3px; line-height: 1.4; }
+.menu-price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.menu-price { font-weight: 800; color: var(--secondary); font-size: 16px; }
+.menu-score { font-size: 11px; padding: 3px 8px; background: var(--bg-soft); border-radius: 8px; font-weight: 600; color: var(--text-soft); }
+
+.review-summary {
+  background: var(--bg-soft); padding: 16px;
+  border-radius: 16px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 16px;
+}
+.review-big {
+  font-size: 40px; font-weight: 800; color: var(--text); letter-spacing: -1px;
+}
+.review-stars { color: var(--warning); font-size: 16px; }
+.review-count { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+
+.review-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.review-head { display: flex; gap: 10px; align-items: center; }
+.review-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #FED7AA, #FDBA74);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.review-user { flex: 1; }
+.review-name { font-weight: 700; font-size: 13px; }
+.review-date { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+.review-stars-sm { color: var(--warning); font-size: 12px; }
+.review-text { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+.review-photos { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.review-photos::-webkit-scrollbar { display: none; }
+.review-photo {
+  width: 72px; height: 72px; border-radius: 12px;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+}
+
+.write-review-btn {
+  width: 100%; padding: 14px;
+  background: var(--bg-soft); color: var(--text);
+  border: 1.5px dashed #D1D5DB; border-radius: 14px;
+  font-weight: 700; font-size: 14px; cursor: pointer;
+  font-family: inherit; margin-bottom: 12px;
+}
+
+.nutri-block {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.nutri-box {
+  background: var(--bg-soft); padding: 14px; border-radius: 14px;
+}
+.nutri-box .lbl { font-size: 12px; color: var(--text-soft); }
+.nutri-box .val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+.nutri-box .bar { height: 5px; background: white; border-radius: 3px; margin-top: 8px; overflow: hidden;}
+.nutri-box .bar div { height: 100%; border-radius: 3px; }
+
+/* ============ MENU DETAIL ============ */
+.menu-hero {
+  height: 240px; background: linear-gradient(135deg, #FEF3C7, #FED7AA);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 120px; position: relative;
+}
+.menu-detail-content { padding: 18px; }
+.menu-detail-name { font-size: 22px; font-weight: 800; }
+.menu-detail-rest { font-size: 13px; color: var(--text-soft); margin-top: 4px; }
+.menu-detail-price { font-size: 28px; font-weight: 800; color: var(--secondary); margin-top: 12px; }
+.menu-detail-desc { margin-top: 12px; font-size: 14px; line-height: 1.6; color: var(--text-soft); }
+.score-card {
+  background: linear-gradient(135deg, #DCFCE7, #BBF7D0);
+  padding: 16px; border-radius: 18px; margin-top: 16px;
+  display: flex; gap: 14px; align-items: center;
+}
+.score-circle {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: conic-gradient(var(--primary-dark) 0deg 280deg, rgba(0,0,0,0.08) 280deg 360deg);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; flex-shrink: 0;
+}
+.score-circle::before {
+  content: ''; position: absolute; inset: 6px;
+  background: #DCFCE7; border-radius: 50%;
+}
+.score-circle span { position: relative; font-weight: 800; color: var(--primary-dark); }
+.score-info h4 { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
+.score-info p { font-size: 12px; color: #166534; margin-top: 2px; line-height: 1.4; }
+
+.order-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px 18px 26px;
+  background: white; border-top: 1px solid var(--border);
+  z-index: 10;
+}
+
+/* ============ NUTRITION ============ */
+.nut-hero {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 24px; padding: 22px;
+  color: white; margin-bottom: 18px;
+  position: relative; overflow: hidden;
+}
+.nut-hero::after {
+  content: '🥗'; position: absolute;
+  right: -10px; bottom: -20px;
+  font-size: 130px; opacity: 0.15;
+}
+.nut-hero .label { font-size: 13px; opacity: 0.9; }
+.nut-hero .score { font-size: 48px; font-weight: 800; letter-spacing: -2px; margin-top: 4px; }
+.nut-hero .score-sub { font-size: 13px; opacity: 0.9; }
+
+.nut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nut-card {
+  background: white; border-radius: 18px; padding: 16px;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+}
+.nut-card .nut-label { font-size: 12px; color: var(--text-soft); font-weight: 600; }
+.nut-card .nut-value { font-size: 22px; font-weight: 800; margin-top: 4px; }
+.nut-card .nut-unit { font-size: 12px; color: var(--text-light); font-weight: 500; }
+.nut-bar {
+  height: 6px; background: var(--bg-soft); border-radius: 3px; margin-top: 10px; overflow: hidden;
+}
+.nut-bar div { height: 100%; border-radius: 3px; transition: width 0.6s; }
+
+.weight-card {
+  background: white; border-radius: 18px; padding: 18px;
+  box-shadow: var(--shadow-sm); margin-bottom: 14px;
+}
+.weight-row { display: flex; align-items: flex-end; justify-content: space-between; }
+.weight-current { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+.weight-current span { font-size: 15px; color: var(--text-soft); font-weight: 600; }
+.weight-change {
+  display: inline-block; background: #DCFCE7; color: var(--primary-dark);
+  padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+}
+.weight-change.up { background: #FEE2E2; color: var(--danger); }
+.weight-info { font-size: 12px; color: var(--text-soft); margin-top: 8px; }
+.weight-info b { color: var(--text); }
+.weight-progress {
+  height: 8px; background: var(--bg-soft); border-radius: 4px; margin-top: 12px; overflow: hidden;
+}
+.weight-progress div { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius: 4px; }
+.weight-update-btn {
+  margin-top: 14px; width: 100%;
+  padding: 11px; border: none;
+  background: var(--bg-soft); border-radius: 12px;
+  font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit;
+}
+
+.weekly-card {
+  background: white; border-radius: 18px; padding: 16px;
+  box-shadow: var(--shadow-sm); margin-top: 16px;
+}
+.weekly-bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin-top: 14px; }
+.wb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wb-bar {
+  width: 100%; background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+  border-radius: 8px 8px 0 0; min-height: 4px;
+  transition: height 0.6s;
+}
+.wb-day { font-size: 10px; color: var(--text-soft); }
+
+.insight-card {
+  background: white; border-radius: 18px; padding: 16px;
+  box-shadow: var(--shadow-sm); margin-bottom: 10px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.insight-emo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: var(--bg-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.insight-card.up .insight-emo { background: #DCFCE7; }
+.insight-card.warn .insight-emo { background: #FEF9C3; }
+.insight-card.bad .insight-emo { background: #FEE2E2; }
+.insight-text { flex: 1; }
+.insight-text h4 { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.insight-text p { font-size: 12px; color: var(--text-soft); margin-top: 3px; line-height: 1.4; }
+
+/* ============ PROFILE ============ */
+.profile-hero {
+  text-align: center; padding: 24px 18px 18px;
+  background: linear-gradient(180deg, #F0FDF4, transparent);
+}
+.profile-avatar {
+  width: 96px; height: 96px; border-radius: 30px;
+  background: linear-gradient(135deg, var(--secondary), #F97316);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 56px; margin: 0 auto;
+  box-shadow: 0 10px 30px rgba(251,146,60,0.35);
+  position: relative;
+}
+.avatar-status {
+  position: absolute; bottom: -4px; right: -4px;
+  background: white; border-radius: 12px; padding: 4px 8px;
+  font-size: 10px; font-weight: 700; color: var(--success);
+  box-shadow: var(--shadow-sm);
+}
+.profile-name { font-size: 22px; font-weight: 800; margin-top: 14px; }
+.profile-bio { color: var(--text-soft); font-size: 13px; margin-top: 4px; }
+
+.profile-vitals {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 10px; margin-top: 14px;
+}
+.vital {
+  background: white; padding: 12px 8px; border-radius: 14px;
+  text-align: center; box-shadow: var(--shadow-sm);
+}
+.vital .v-num { font-size: 18px; font-weight: 800; }
+.vital .v-lbl { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+.goal-banner {
+  background: linear-gradient(135deg, #FB923C, #F97316);
+  color: white; padding: 14px 16px; border-radius: 16px;
+  margin-top: 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.goal-banner .emo { font-size: 28px; }
+.goal-banner .txt { flex: 1; }
+.goal-banner h4 { font-size: 13px; opacity: 0.9; font-weight: 600; }
+.goal-banner p { font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+.menu-list { margin-top: 8px; }
+.menu-item {
+  background: white; padding: 14px 16px;
+  border-radius: 14px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; box-shadow: var(--shadow-sm);
+}
+.menu-icon {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--bg-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.menu-text { flex: 1; font-size: 14px; font-weight: 600; }
+.menu-arrow { color: var(--text-light); }
+
+.fav-rest-list { display: flex; flex-direction: column; gap: 8px; }
+
+/* lock screen */
+.lock-screen {
+  background: linear-gradient(135deg, #1F2937, #111827);
+  color: white; padding: 50px 22px 22px;
+  flex: 1;
+}
+.lock-time { font-size: 60px; font-weight: 200; text-align: center; letter-spacing: -2px; }
+.lock-date { font-size: 13px; text-align: center; opacity: 0.8; }
+.lock-notif {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(20px);
+  padding: 14px; border-radius: 18px;
+  margin-top: 14px; display: flex; gap: 12px; align-items: flex-start;
+  animation: slideIn 0.4s;
+}
+.lock-notif-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  flex-shrink: 0;
+}
+.lock-notif-content { flex: 1; }
+.lock-notif-title { font-weight: 700; font-size: 13px; }
+.lock-notif-msg { font-size: 13px; opacity: 0.9; margin-top: 2px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="app-frame">
+
+<!-- =================== SPLASH =================== -->
+<div class="screen active" id="splash">
+  <div class="splash-logo">🥗</div>
+  <div class="splash-title">NutriBuddy</div>
+  <div class="splash-tag">หาอาหารดีๆ ใกล้คุณ</div>
+  <div class="splash-loader"></div>
+</div>
+
+<!-- =================== LOGIN =================== -->
+<div class="screen" id="login">
+  <div class="login-logo">🥗</div>
+  <div class="login-title">ยินดีต้อนรับ</div>
+  <div class="login-sub">ค้นพบร้านอาหารดีๆ รอบตัวคุณ</div>
+  <div class="input-group">
+    <label class="input-label">อีเมล</label>
+    <input class="input" type="email" placeholder="student@chula.ac.th" value="alex@chula.ac.th">
+  </div>
+  <div class="input-group">
+    <label class="input-label">รหัสผ่าน</label>
+    <input class="input" type="password" placeholder="••••••••" value="password">
+  </div>
+  <button class="btn btn-primary btn-margin" style="margin-top:24px" onclick="goToOnboarding()">เข้าสู่ระบบ</button>
+  <div class="divider">หรือเข้าสู่ระบบด้วย</div>
+  <button class="btn btn-google" onclick="goToOnboarding()">
+    <span style="font-size:18px">🔵</span> เข้าสู่ระบบด้วย Google
+  </button>
+  <div class="guest-link">ยังไม่มีบัญชี? <b onclick="goToOnboarding()">สร้างบัญชี</b></div>
+</div>
+
+<!-- =================== ONBOARDING =================== -->
+<div class="screen" id="onboarding">
+  <div class="ob-progress">
+    <div class="done"></div><div></div><div></div><div></div><div></div><div></div><div></div>
+  </div>
+
+  <!-- Step 1: Name -->
+  <div class="ob-step active" data-step="1">
+    <div class="ob-emoji">👋</div>
+    <div class="ob-title">เรียกคุณว่าอะไรดี?</div>
+    <div class="ob-sub">ข้อมูลนี้ช่วยให้บัดดี้คุยกับคุณได้เป็นกันเอง</div>
+    <div class="input-group" style="margin-top:24px">
+      <label class="input-label">ชื่อเล่น</label>
+      <input class="input" id="obName" placeholder="เช่น มินท์, อเล็กซ์" value="อเล็กซ์">
+    </div>
+  </div>
+
+  <!-- Step 2: Gender + Age -->
+  <div class="ob-step" data-step="2">
+    <div class="ob-emoji">🧑‍🎓</div>
+    <div class="ob-title">ข้อมูลส่วนตัว</div>
+    <div class="ob-sub">ใช้คำนวณคำแนะนำที่เหมาะกับคุณ</div>
+    <div style="margin-top:22px">
+      <label class="input-label">เพศ</label>
+      <div class="gender-row">
+        <div class="choice selected" onclick="selectChoice(this)"><div class="choice-emoji">👨</div><div class="choice-label">ชาย</div></div>
+        <div class="choice" onclick="selectChoice(this)"><div class="choice-emoji">👩</div><div class="choice-label">หญิง</div></div>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">อายุ (ปี)</label>
+      <input class="input" id="obAge" type="number" placeholder="20" value="21">
+    </div>
+  </div>
+
+  <!-- Step 3: Weight + Height -->
+  <div class="ob-step" data-step="3">
+    <div class="ob-emoji">📏</div>
+    <div class="ob-title">น้ำหนักและส่วนสูง</div>
+    <div class="ob-sub">เราจะใช้คำนวณ BMI และคำแนะนำของคุณ</div>
+    <div class="dual-input" style="margin-top:22px">
+      <div class="input-group" style="margin-top:0">
+        <label class="input-label">น้ำหนัก (กก.)</label>
+        <input class="input" id="obWeight" type="number" placeholder="60" value="65">
+      </div>
+      <div class="input-group" style="margin-top:0">
+        <label class="input-label">ส่วนสูง (ซม.)</label>
+        <input class="input" id="obHeight" type="number" placeholder="170" value="172">
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4: Goal -->
+  <div class="ob-step" data-step="4">
+    <div class="ob-emoji">🎯</div>
+    <div class="ob-title">เป้าหมายสุขภาพคืออะไร?</div>
+    <div class="ob-sub">เราจะปรับคำแนะนำให้เหมาะกับเป้าหมาย</div>
+    <div class="choice-list">
+      <div class="choice-row" onclick="selectChoice(this)">
+        <div class="row-emo">🏃</div>
+        <div class="row-text"><b>ลดน้ำหนัก</b><span>ลดไขมัน คุมแคลฯ</span></div>
+      </div>
+      <div class="choice-row selected" onclick="selectChoice(this)">
+        <div class="row-emo">⚖️</div>
+        <div class="row-text"><b>ควบคุมน้ำหนัก</b><span>รักษารูปร่างปัจจุบัน</span></div>
+      </div>
+      <div class="choice-row" onclick="selectChoice(this)">
+        <div class="row-emo">💪</div>
+        <div class="row-text"><b>เพิ่มกล้ามเนื้อ</b><span>โปรตีนสูง ฟิตหุ่น</span></div>
+      </div>
+      <div class="choice-row" onclick="selectChoice(this)">
+        <div class="row-emo">🥗</div>
+        <div class="row-text"><b>กินสมดุล</b><span>กินดี ครบหมู่ หลากหลาย</span></div>
+      </div>
+      <div class="choice-row" onclick="selectChoice(this)">
+        <div class="row-emo">❤️</div>
+        <div class="row-text"><b>ลดความเสี่ยง NCDs</b><span>ลดน้ำตาล ลดไขมัน ลดเค็ม</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5: Activity Level -->
+  <div class="ob-step" data-step="5">
+    <div class="ob-emoji">🏋️</div>
+    <div class="ob-title">ระดับกิจกรรม</div>
+    <div class="ob-sub">บอกเราว่าคุณออกกำลังกายบ่อยแค่ไหน (เลือกได้)</div>
+    <div class="choice-list">
+      <div class="choice-row" onclick="selectChoice(this)"><div class="row-emo">🛋️</div><div class="row-text"><b>ไม่ออกกำลังกาย</b><span>นั่งทำงาน เรียน เป็นส่วนใหญ่</span></div></div>
+      <div class="choice-row selected" onclick="selectChoice(this)"><div class="row-emo">🚶</div><div class="row-text"><b>1-2 ครั้ง/สัปดาห์</b><span>เบาๆ พอประมาณ</span></div></div>
+      <div class="choice-row" onclick="selectChoice(this)"><div class="row-emo">🏃</div><div class="row-text"><b>3-5 ครั้ง/สัปดาห์</b><span>ออกกำลังกายสม่ำเสมอ</span></div></div>
+      <div class="choice-row" onclick="selectChoice(this)"><div class="row-emo">💪</div><div class="row-text"><b>ออกกำลังกายเป็นประจำ</b><span>ทุกวัน หรือนักกีฬา</span></div></div>
+    </div>
+  </div>
+
+  <!-- Step 6: Budget -->
+  <div class="ob-step" data-step="6">
+    <div class="ob-emoji">💰</div>
+    <div class="ob-title">งบอาหารต่อวัน?</div>
+    <div class="ob-sub">เราจะแนะนำร้านที่อยู่ในงบของคุณ</div>
+    <div class="budget-display">
+      <div class="budget-amount" id="budgetVal">฿150</div>
+      <div class="budget-label">บาทต่อวัน</div>
+    </div>
+    <input type="range" min="50" max="500" step="10" value="150" oninput="document.getElementById('budgetVal').textContent='฿'+this.value">
+  </div>
+
+  <!-- Step 7: BMI Result -->
+  <div class="ob-step" data-step="7">
+    <div class="ob-emoji">✨</div>
+    <div class="ob-title">โปรไฟล์สุขภาพของคุณ</div>
+    <div class="ob-sub">ข้อมูลที่บัดดี้จะใช้แนะนำคุณ</div>
+    <div class="bmi-card">
+      <div class="bmi-label">ค่า BMI ของคุณ</div>
+      <div class="bmi-num" id="bmiNum">22.0</div>
+      <div class="bmi-status" id="bmiStatus">น้ำหนักอยู่ในเกณฑ์ดี ✨</div>
+      <div class="bmi-row">
+        <div class="bmi-mini"><div class="lbl">น้ำหนักที่แนะนำ</div><div class="val" id="bmiRange">55-72 กก.</div></div>
+        <div class="bmi-mini"><div class="lbl">โปรตีน/วัน</div><div class="val" id="bmiProtein">~78 ก.</div></div>
+      </div>
+    </div>
+    <div style="background:#F0FDF4;border-radius:16px;padding:14px;margin-top:14px;font-size:13px;line-height:1.6;color:#166534">
+      💡 <b>คำแนะนำเบื้องต้น:</b> ดื่มน้ำให้เพียงพอ 6-8 แก้วต่อวัน กินผักให้หลากหลาย และเลือกโปรตีนคุณภาพดี เช่น ปลา ไข่ เต้าหู้
+    </div>
+  </div>
+
+  <button class="btn btn-primary ob-btn-fixed" id="obBtn" onclick="nextOnboarding()">ถัดไป</button>
+</div>
+
+<!-- =================== HOME FEED =================== -->
+<div class="screen" id="home">
+  <div class="topbar">
+    <div class="topbar-logo">🐾</div>
+    <button class="searchbar" onclick="navTo('discover')">🔍 ค้นหาร้าน, เมนู...</button>
+    <button class="icon-btn">🔔<span class="dot"></span></button>
+  </div>
+  <div class="location-hero">
+    <div>
+      <div class="label">📍 ตำแหน่งของคุณ</div>
+      <div class="place">สวนมทส • มทส. ประตู 4 <span style="color:var(--text-light)">▾</span></div>
+    </div>
+    <div style="font-size:12px;color:var(--text-soft);text-align:right">
+      <div style="font-weight:700;color:var(--primary-dark);font-size:14px">82</div>
+      <div>คะแนนวันนี้</div>
+    </div>
+  </div>
+
+  <div class="feed-content">
+    <div class="ai-banner" onclick="showAlert()">
+      <div class="ai-banner-icon">🐶</div>
+      <div class="ai-banner-text">
+        <div class="ai-banner-title">บัดดี้แนะนำให้คุณ ✨</div>
+        <div class="ai-banner-msg">วันนี้คุณยังกินผักไม่พอ มีร้าน Healthy Bites ห่าง 320 ม. — เดิน 4 นาทีเอง!</div>
+      </div>
+      <span style="font-size:18px;color:rgba(255,255,255,0.6)">›</span>
+    </div>
+
+    <div class="filter-chips">
+      <div class="chip active">ทั้งหมด</div>
+      <div class="chip">โปรตีนสูง</div>
+      <div class="chip">น้ำตาลต่ำ</div>
+      <div class="chip">ไขมันต่ำ</div>
+      <div class="chip">ไฟเบอร์สูง</div>
+      <div class="chip">คาร์บต่ำ</div>
+      <div class="chip">เพิ่มกล้าม</div>
+      <div class="chip">ควบคุมน้ำหนัก</div>
+      <div class="chip">มื้อดึก</div>
+      <div class="chip">อาหารก่อนสอบ</div>
+      <div class="chip">อาหารอิ่มนาน</div>
+      <div class="chip">ป้องกัน NCDs</div>
+    </div>
+
+    <div id="restaurantPosts"></div>
+  </div>
+
+  <button class="ai-float" onclick="showAlert()">🐶<span class="badge">2</span></button>
+  <div class="bottom-nav" id="bottomNav"></div>
+</div>
+
+<!-- =================== DISCOVER =================== -->
+<div class="screen" id="discover">
+  <div class="topbar">
+    <div class="topbar-logo">🔍</div>
+    <input class="searchbar" placeholder="ค้นหาร้าน, เมนู, ประเภทอาหาร..." style="padding:10px 14px">
+    <button class="icon-btn">⚙️</button>
+  </div>
+  <div class="page-content">
+    <div class="surprise-card" onclick="surpriseMe()">
+      <div class="emo">🎲</div>
+      <div style="flex:1">
+        <h3>สุ่มร้านให้ฉัน!</h3>
+        <p>ร้านที่เหมาะกับงบและสุขภาพคุณ</p>
+      </div>
+      <div style="font-size:22px">→</div>
+    </div>
+
+    <div class="dna-card">
+      <h3>🧬 Food DNA ของคุณ</h3>
+      <div class="dna-score">
+        <div class="dna-circle"><span>82</span></div>
+        <div class="dna-info">
+          <b>คะแนนความหลากหลายอาหาร</b><br>
+          สัปดาห์นี้คุณกิน <b>ไก่</b> 5 ครั้ง ลองโปรตีนอื่น เช่น ปลา ไข่ เต้าหู้
+        </div>
+      </div>
+      <div class="dna-cats">
+        <div class="dna-cat"><div class="dna-cat-emo">🍗</div><div class="dna-cat-name">โปรตีน</div><div class="dna-cat-val">85%</div></div>
+        <div class="dna-cat"><div class="dna-cat-emo">🥬</div><div class="dna-cat-name">ผัก</div><div class="dna-cat-val">45%</div></div>
+        <div class="dna-cat"><div class="dna-cat-emo">🍎</div><div class="dna-cat-name">ผลไม้</div><div class="dna-cat-val">30%</div></div>
+        <div class="dna-cat"><div class="dna-cat-emo">🌾</div><div class="dna-cat-name">ธัญพืช</div><div class="dna-cat-val">70%</div></div>
+      </div>
+    </div>
+
+    <div class="filter-chips" style="padding-left:0;padding-right:0">
+      <div class="chip active">ทั้งหมด</div>
+      <div class="chip">โปรตีนสูง</div>
+      <div class="chip">น้ำตาลต่ำ</div>
+      <div class="chip">ควบคุมน้ำหนัก</div>
+      <div class="chip">มื้อดึก</div>
+      <div class="chip">ป้องกัน NCDs</div>
+    </div>
+
+    <div class="section-title">🔥 ร้านยอดนิยมใกล้คุณ</div>
+    <div id="restaurantList"></div>
+  </div>
+  <div class="bottom-nav"></div>
+</div>
+
+<!-- =================== MAP =================== -->
+<div class="screen" id="map">
+  <div class="topbar">
+    <div class="topbar-logo">🗺️</div>
+    <div style="flex:1;font-weight:700;font-size:16px">แผนที่ร้านอาหาร</div>
+    <button class="icon-btn">📍</button>
+  </div>
+
+  <div class="map-container">
+    <div class="map-canvas">
+      <div class="map-label l1">สวนสยาม</div>
+      <div class="map-label l2">ตึกเรียน 3</div>
+      <div class="map-label l3">📚 มทสฯ</div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="map-filter-bar">
+      <div class="filter-chips">
+        <div class="chip active">ทั้งหมด</div>
+        <div class="chip">ใกล้ฉัน</div>
+        <div class="chip">โปรตีนสูง</div>
+        <div class="chip">ไฟเบอร์สูง</div>
+        <div class="chip">น้ำตาลต่ำ</div>
+        <div class="chip">ไขมันต่ำ</div>
+        <div class="chip">ราคาประหยัด</div>
+        <div class="chip">เปิดตอนนี้</div>
+        <div class="chip">เปิดดึก</div>
+        <div class="chip">ร้านยอดนิยม</div>
+        <div class="chip">คะแนนสุขภาพสูง</div>
+      </div>
+    </div>
+
+    <!-- Map controls -->
+    <div class="map-controls">
+      <button class="map-ctrl">+</button>
+      <button class="map-ctrl">−</button>
+      <button class="map-ctrl" onclick="closeMapPreview()">📍</button>
+    </div>
+
+    <!-- Legend -->
+    <div class="map-legend" id="mapLegend">
+      <div><span class="lg-dot" style="background:var(--primary-dark)"></span>ร้านสุขภาพ</div>
+      <div><span class="lg-dot" style="background:var(--warning)"></span>ทางเลือกที่ดีกว่า</div>
+      <div><span class="lg-dot" style="background:var(--danger)"></span>น้ำตาล/ไขมันสูง</div>
+    </div>
+
+    <!-- Route Info Bar -->
+    <div class="route-info-bar" id="routeBar">
+      <div class="head">
+        <b id="routeName">เส้นทางไปร้าน</b>
+        <button class="close" onclick="closeRoute()">✕</button>
+      </div>
+      <div class="row">
+        <div><b id="routeDist">420 ม.</b><span>ระยะทาง</span></div>
+        <div><b id="routeWalk">🚶 6 นาที</b><span>เดิน</span></div>
+        <div><b id="routeBike">🚲 2 นาที</b><span>จักรยาน</span></div>
+      </div>
+    </div>
+
+    <!-- User location pin -->
+    <div class="user-pin">
+      <div class="pulse"></div>
+      <div class="core"></div>
+    </div>
+
+    <!-- Restaurant pins (rendered dynamically) -->
+    <div id="mapPins"></div>
+
+    <!-- SVG route overlay -->
+    <svg class="map-route" id="routeSvg" width="100%" height="100%" style="display:none">
+      <path id="routePath" d="" stroke="#22C55E" stroke-width="4" stroke-dasharray="8,6" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Preview card -->
+    <div class="map-preview-card" id="mapPreview">
+      <div class="mp-head">
+        <div class="mp-emo" id="mpEmo" style="background:linear-gradient(135deg,#DCFCE7,#BBF7D0)">🥗</div>
+        <div class="mp-info">
+          <div class="mp-name" id="mpName">Healthy Bites</div>
+          <div class="mp-rating">
+            <span class="star-y">★</span> <b id="mpRating">4.8</b> •
+            <span style="color:var(--primary-dark);font-weight:700">คะแนนสุขภาพ <span id="mpScore">92</span></span>
+          </div>
+          <div style="font-size:11px;color:var(--success);font-weight:700;margin-top:4px" id="mpHours">🟢 เปิดอยู่ • ปิด 22:00 น.</div>
+        </div>
+        <button class="mp-close" onclick="closeMapPreview()">✕</button>
+      </div>
+      <div class="mp-distance-grid">
+        <div class="mp-dist-box"><div class="emo">📍</div><div class="lbl">ระยะทาง</div><div class="val" id="mpDist">320 ม.</div></div>
+        <div class="mp-dist-box"><div class="emo">🚶</div><div class="lbl">เดิน</div><div class="val" id="mpWalk">4 นาที</div></div>
+        <div class="mp-dist-box"><div class="emo">🚲</div><div class="lbl">จักรยาน</div><div class="val" id="mpBike">1 นาที</div></div>
+      </div>
+      <div class="mp-promo" id="mpPromo">🎉 ลด 15% สำหรับนักศึกษา</div>
+      <div class="mp-actions">
+        <button class="mp-route-btn" onclick="showRoute()">🧭 ดูเส้นทาง</button>
+        <button class="mp-view-btn" onclick="goToCurrentRestaurant()">เข้าชมร้าน →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav"></div>
+</div>
+
+<!-- =================== RESTAURANT DETAIL =================== -->
+<div class="screen" id="restaurant">
+  <div class="detail-cover" id="detailCover">
+    🥗
+    <button class="detail-back" onclick="navTo('home')">←</button>
+    <button class="detail-share">↗</button>
+  </div>
+  <div class="detail-content">
+    <div class="detail-info-block">
+      <div class="detail-name" id="detailName">Healthy Bites</div>
+      <div class="detail-meta-row">
+        <div class="detail-rating"><span class="star-y">★</span> <b id="detailRating">4.8</b> <span style="color:var(--text-light)">(248 รีวิว)</span></div>
+        <div>•</div>
+        <div id="detailPrice">฿85-150</div>
+      </div>
+      <div class="detail-hours" id="detailHours">🟢 เปิดอยู่ • ปิด 22:00 น.</div>
+      <div class="detail-desc" id="detailDesc">ร้านอาหารเพื่อสุขภาพ เน้นเมนูโปรตีนสูง ผักสด ไม่ใส่ผงชูรส เหมาะกับนักศึกษาที่ออกกำลังกายและคุมน้ำหนัก</div>
+
+      <div class="distance-grid">
+        <div class="dist-box"><div class="emo">📍</div><div class="lbl">ระยะทาง</div><div class="val" id="detailDist">320 ม.</div></div>
+        <div class="dist-box"><div class="emo">🚶</div><div class="lbl">เดิน</div><div class="val" id="detailWalk">4 นาที</div></div>
+        <div class="dist-box"><div class="emo">🚲</div><div class="lbl">จักรยาน</div><div class="val" id="detailBike">1 นาที</div></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="openMapForCurrent()">🗺️ ดูบนแผนที่ & เส้นทาง</button>
+    </div>
+
+    <div class="detail-promo" id="detailPromoBox">
+      <div class="detail-promo-icon">🎉</div>
+      <div class="detail-promo-text"><b>โปรนักศึกษา!</b> แสดงบัตรนักศึกษา ลด 15% ทุกเมนู วันจันทร์-ศุกร์ 11:00-14:00 น.</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="menu" onclick="switchTab(this)">เมนู</div>
+      <div class="tab" data-tab="nutrition" onclick="switchTab(this)">โภชนาการ</div>
+      <div class="tab" data-tab="reviews" onclick="switchTab(this)">รีวิว</div>
+    </div>
+
+    <div class="tab-content active" id="tab-menu"></div>
+
+    <div class="tab-content" id="tab-nutrition">
+      <div style="font-size:13px;color:var(--text-soft);margin-bottom:12px;line-height:1.5">ข้อมูลโภชนาการเฉลี่ยต่อจาน</div>
+      <div class="nutri-block">
+        <div class="nutri-box"><div class="lbl">โปรตีน</div><div class="val">28 ก.</div><div class="bar"><div style="width:80%;background:var(--primary)"></div></div></div>
+        <div class="nutri-box"><div class="lbl">คาร์บ</div><div class="val">35 ก.</div><div class="bar"><div style="width:50%;background:var(--secondary)"></div></div></div>
+        <div class="nutri-box"><div class="lbl">ไขมัน</div><div class="val">12 ก.</div><div class="bar"><div style="width:30%;background:var(--warning)"></div></div></div>
+        <div class="nutri-box"><div class="lbl">น้ำตาล</div><div class="val">5 ก.</div><div class="bar"><div style="width:20%;background:var(--danger)"></div></div></div>
+        <div class="nutri-box"><div class="lbl">ไฟเบอร์</div><div class="val">8 ก.</div><div class="bar"><div style="width:75%;background:var(--primary)"></div></div></div>
+        <div class="nutri-box"><div class="lbl">โซเดียม</div><div class="val">420 มก.</div><div class="bar"><div style="width:40%;background:var(--warning)"></div></div></div>
+      </div>
+      <div style="margin-top:14px;background:#DCFCE7;padding:14px;border-radius:14px;font-size:13px;line-height:1.5;color:#166534">
+        ✅ <b>เหมาะกับ:</b> ลดน้ำหนัก เพิ่มกล้ามเนื้อ ป้องกัน NCDs
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-reviews">
+      <div class="review-summary">
+        <div>
+          <div class="review-big">4.8</div>
+          <div class="review-stars">★★★★★</div>
+          <div class="review-count">248 รีวิว</div>
+        </div>
+        <div style="flex:1;font-size:12px;color:var(--text-soft);line-height:1.7">
+          <div>★★★★★ <b style="color:var(--text)">82%</b></div>
+          <div>★★★★ <b style="color:var(--text)">12%</b></div>
+          <div>★★★ <b style="color:var(--text)">4%</b></div>
+          <div>★★ <b style="color:var(--text)">2%</b></div>
+        </div>
+      </div>
+      <button class="write-review-btn">✍️ เขียนรีวิว</button>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MENU DETAIL =================== -->
+<div class="screen" id="menuDetail">
+  <div class="menu-hero" id="menuHero">
+    🍗
+    <button class="detail-back" onclick="navTo('restaurant')">←</button>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding-bottom:100px">
+    <div class="menu-detail-content">
+      <div class="menu-detail-name" id="mdName">สลัดอกไก่ย่าง</div>
+      <div class="menu-detail-rest" id="mdRest">Healthy Bites</div>
+      <div class="menu-detail-price" id="mdPrice">฿95</div>
+      <div class="menu-detail-desc" id="mdDesc">อกไก่ย่างไร้หนัง ผักสลัดสด มะเขือเทศ ไข่ต้ม ซอสน้ำใสสไตล์ญี่ปุ่น โปรตีนสูง ไขมันต่ำ เหมาะกับคนคุมน้ำหนัก</div>
+
+      <div class="score-card">
+        <div class="score-circle"><span>92</span></div>
+        <div class="score-info">
+          <h4>คะแนนสุขภาพดีเยี่ยม 🌟</h4>
+          <p>โปรตีนสูง ไขมันต่ำ ผักเยอะ เหมาะกับเป้าหมายของคุณ</p>
+        </div>
+      </div>
+
+      <div class="health-meta-row" style="margin-top:14px">
+        <span class="health-tag green">โปรตีนสูง 32g</span>
+        <span class="health-tag green">ไขมันต่ำ 8g</span>
+        <span class="health-tag green">ไฟเบอร์ 6g</span>
+        <span class="health-tag yellow">โซเดียม 380mg</span>
+      </div>
+
+      <div class="section-title">📊 ข้อมูลโภชนาการ</div>
+      <div class="nutri-block">
+        <div class="nutri-box"><div class="lbl">พลังงาน</div><div class="val">320 kcal</div></div>
+        <div class="nutri-box"><div class="lbl">โปรตีน</div><div class="val">32 ก.</div></div>
+        <div class="nutri-box"><div class="lbl">คาร์บ</div><div class="val">18 ก.</div></div>
+        <div class="nutri-box"><div class="lbl">ไขมัน</div><div class="val">8 ก.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="order-bar">
+    <button class="btn btn-primary" onclick="openMapForCurrent()">🗺️ ไปที่ร้าน • ดูเส้นทาง</button>
+  </div>
+</div>
+
+<!-- =================== NUTRITION SUMMARY =================== -->
+<div class="screen" id="nutrition">
+  <div class="topbar">
+    <div class="topbar-logo">📊</div>
+    <div style="flex:1;font-weight:700;font-size:16px">สรุปโภชนาการ</div>
+    <button class="icon-btn">📅</button>
+  </div>
+  <div class="page-content">
+    <div class="nut-hero">
+      <div class="label">คะแนนสมดุลโภชนาการวันนี้</div>
+      <div class="score">82</div>
+      <div class="score-sub">ทำได้ดีมาก! ขาดแค่ผักอีกนิดเดียว 💪</div>
+    </div>
+
+    <!-- Weight Tracking -->
+    <div class="section-title">📈 น้ำหนัก</div>
+    <div class="weight-card">
+      <div class="weight-row">
+        <div>
+          <div class="weight-current">65.2 <span>กก.</span></div>
+          <div class="weight-info">เป้าหมาย: <b>62 กก.</b> • คงเหลือ <b>3.2 กก.</b></div>
+        </div>
+        <div style="text-align:right">
+          <div class="weight-change">-0.5 กก.</div>
+          <div style="font-size:11px;color:var(--text-soft);margin-top:4px">vs สัปดาห์ที่แล้ว</div>
+        </div>
+      </div>
+      <div class="weight-progress"><div style="width:62%"></div></div>
+      <button class="weight-update-btn">📝 บันทึกน้ำหนักประจำสัปดาห์</button>
+    </div>
+
+    <div class="section-title">วันนี้คุณกินอะไรไปบ้าง</div>
+    <div class="nut-grid">
+      <div class="nut-card">
+        <div class="nut-label">โปรตีน</div>
+        <div class="nut-value">68<span class="nut-unit"> ก.</span></div>
+        <div class="nut-bar"><div style="width:75%;background:var(--primary)"></div></div>
+      </div>
+      <div class="nut-card">
+        <div class="nut-label">ผัก</div>
+        <div class="nut-value">2<span class="nut-unit">/5 ส่วน</span></div>
+        <div class="nut-bar"><div style="width:40%;background:var(--warning)"></div></div>
+      </div>
+      <div class="nut-card">
+        <div class="nut-label">คาร์โบไฮเดรต</div>
+        <div class="nut-value">180<span class="nut-unit"> ก.</span></div>
+        <div class="nut-bar"><div style="width:65%;background:var(--secondary)"></div></div>
+      </div>
+      <div class="nut-card">
+        <div class="nut-label">น้ำตาล</div>
+        <div class="nut-value">42<span class="nut-unit"> ก.</span></div>
+        <div class="nut-bar"><div style="width:85%;background:var(--danger)"></div></div>
+      </div>
+      <div class="nut-card">
+        <div class="nut-label">น้ำดื่ม</div>
+        <div class="nut-value">1.5<span class="nut-unit"> ลิตร</span></div>
+        <div class="nut-bar"><div style="width:60%;background:#60A5FA"></div></div>
+      </div>
+      <div class="nut-card">
+        <div class="nut-label">ไฟเบอร์</div>
+        <div class="nut-value">12<span class="nut-unit"> ก.</span></div>
+        <div class="nut-bar"><div style="width:48%;background:var(--primary)"></div></div>
+      </div>
+    </div>
+
+    <!-- Weekly chart -->
+    <div class="weekly-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700">สรุป 7 วันที่ผ่านมา</div>
+        <div style="font-size:13px;color:var(--primary-dark);font-weight:700">เฉลี่ย 78</div>
+      </div>
+      <div class="weekly-bars">
+        <div class="wb"><div class="wb-bar" style="height:60%"></div><div class="wb-day">จ</div></div>
+        <div class="wb"><div class="wb-bar" style="height:75%"></div><div class="wb-day">อ</div></div>
+        <div class="wb"><div class="wb-bar" style="height:55%"></div><div class="wb-day">พ</div></div>
+        <div class="wb"><div class="wb-bar" style="height:80%"></div><div class="wb-day">พฤ</div></div>
+        <div class="wb"><div class="wb-bar" style="height:90%"></div><div class="wb-day">ศ</div></div>
+        <div class="wb"><div class="wb-bar" style="height:70%"></div><div class="wb-day">ส</div></div>
+        <div class="wb"><div class="wb-bar" style="height:82%;background:linear-gradient(180deg,var(--secondary),#F97316)"></div><div class="wb-day">วันนี้</div></div>
+      </div>
+    </div>
+
+    <!-- Weekly Insights -->
+    <div class="section-title">✨ ข้อมูลเชิงลึกประจำสัปดาห์</div>
+    <div class="insight-card up">
+      <div class="insight-emo">🥬</div>
+      <div class="insight-text">
+        <h4>กินผักเพิ่มขึ้น 15%</h4>
+        <p>เยี่ยมเลย! สัปดาห์นี้คุณกินผักเฉลี่ย 3 ส่วน/วัน ดีกว่าสัปดาห์ที่แล้ว</p>
+      </div>
+    </div>
+    <div class="insight-card up">
+      <div class="insight-emo">🏪</div>
+      <div class="insight-text">
+        <h4>ลองร้านใหม่ 4 ร้าน</h4>
+        <p>คะแนนความหลากหลายของคุณเพิ่มขึ้น เก่งมาก!</p>
+      </div>
+    </div>
+    <div class="insight-card up">
+      <div class="insight-emo">💪</div>
+      <div class="insight-text">
+        <h4>โปรตีนเพียงพอ 5 ใน 7 วัน</h4>
+        <p>เกือบทุกวันคุณได้โปรตีนครบ ขาดแค่วันพุธและเสาร์</p>
+      </div>
+    </div>
+    <div class="insight-card warn">
+      <div class="insight-emo">🍬</div>
+      <div class="insight-text">
+        <h4>น้ำตาลยังสูงกว่าที่แนะนำ</h4>
+        <p>ลองลดเครื่องดื่มหวาน หรือเลือกสูตร 0% น้ำตาลแทน</p>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav"></div>
+</div>
+
+<!-- =================== PROFILE =================== -->
+<div class="screen" id="profile">
+  <div class="topbar">
+    <div class="topbar-logo">👤</div>
+    <div style="flex:1;font-weight:700;font-size:16px">โปรไฟล์</div>
+    <button class="icon-btn" onclick="navTo('lock')">📱</button>
+    <button class="icon-btn">⚙️</button>
+  </div>
+  <div class="page-content">
+    <div class="profile-hero">
+      <div class="profile-avatar">🐶<div class="avatar-status">มีพลัง</div></div>
+      <div class="profile-name" id="profileName">อเล็กซ์</div>
+      <div class="profile-bio">ปี 3 • วิศวกรรมศาสตร์ • มทส.</div>
+
+      <div class="profile-vitals">
+        <div class="vital"><div class="v-num" id="profileWeight">65 <span style="font-size:11px;color:var(--text-soft)">กก.</span></div><div class="v-lbl">น้ำหนัก</div></div>
+        <div class="vital"><div class="v-num" id="profileHeight">172 <span style="font-size:11px;color:var(--text-soft)">ซม.</span></div><div class="v-lbl">ส่วนสูง</div></div>
+        <div class="vital"><div class="v-num" id="profileBmi">22.0</div><div class="v-lbl">BMI</div></div>
+      </div>
+
+      <div class="goal-banner">
+        <div class="emo">🎯</div>
+        <div class="txt">
+          <h4>เป้าหมายของคุณ</h4>
+          <p id="profileGoal">ควบคุมน้ำหนัก</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scores -->
+    <div class="section-title">🌟 คะแนนของคุณ</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="nut-card" style="text-align:center">
+        <div style="font-size:13px;color:var(--text-soft);font-weight:600">สมดุลอาหาร</div>
+        <div style="font-size:30px;font-weight:800;color:var(--primary-dark);margin-top:6px">82</div>
+        <div style="font-size:11px;color:var(--text-light)">/100</div>
+      </div>
+      <div class="nut-card" style="text-align:center">
+        <div style="font-size:13px;color:var(--text-soft);font-weight:600">ความหลากหลาย</div>
+        <div style="font-size:30px;font-weight:800;color:var(--secondary);margin-top:6px">75</div>
+        <div style="font-size:11px;color:var(--text-light)">/100</div>
+      </div>
+    </div>
+
+    <!-- Food DNA -->
+    <div class="section-title">🧬 Food DNA</div>
+    <div class="dna-card">
+      <div class="dna-score">
+        <div class="dna-circle"><span>82</span></div>
+        <div class="dna-info">
+          <b>กินบ่อย:</b> ผัดกะเพรา, ก๋วยเตี๋ยว<br>
+          <b>ควรเพิ่ม:</b> ปลา, ผักใบเขียว<br>
+          <b>ควรลด:</b> เครื่องดื่มหวาน, ของทอด
+        </div>
+      </div>
+    </div>
+
+    <!-- Favorite restaurants -->
+    <div class="section-title">❤️ ร้านโปร่ดของคุณ</div>
+    <div class="fav-rest-list" id="favRestList"></div>
+
+    <!-- Frequent restaurants -->
+    <div class="section-title">🔥 ร้านที่เข้าบ่อย</div>
+    <div class="fav-rest-list" id="freqRestList"></div>
+
+    <div class="section-title">เมนู</div>
+    <div class="menu-list">
+      <div class="menu-item"><div class="menu-icon">📅</div><div class="menu-text">สรุปประจำสัปดาห์</div><div class="menu-arrow">›</div></div>
+      <div class="menu-item"><div class="menu-icon">🎯</div><div class="menu-text">เป้าหมาย & โปรไฟล์สุขภาพ</div><div class="menu-arrow">›</div></div>
+      <div class="menu-item"><div class="menu-icon">📈</div><div class="menu-text">ประวัติน้ำหนัก</div><div class="menu-arrow">›</div></div>
+      <div class="menu-item"><div class="menu-icon">🏪</div><div class="menu-text">ร้านที่บันทึกไว้</div><div class="menu-arrow">›</div></div>
+      <div class="menu-item" onclick="navTo('lock')"><div class="menu-icon">🔔</div><div class="menu-text">ตัวอย่างการแจ้งเตือน</div><div class="menu-arrow">›</div></div>
+      <div class="menu-item" onclick="navTo('login')"><div class="menu-icon">🚪</div><div class="menu-text">ออกจากระบบ</div><div class="menu-arrow">›</div></div>
+    </div>
+  </div>
+  <div class="bottom-nav"></div>
+</div>
+
+<!-- =================== LOCK SCREEN =================== -->
+<div class="screen" id="lock">
+  <div class="lock-screen">
+    <button class="back-btn" onclick="navTo('profile')" style="background:rgba(255,255,255,0.15);color:white">←</button>
+    <div class="lock-time" style="margin-top:24px">11:47</div>
+    <div class="lock-date">วันอังคาร, 14 มีนาคม</div>
+
+    <div class="lock-notif">
+      <div class="lock-notif-icon">🥗</div>
+      <div class="lock-notif-content">
+        <div class="lock-notif-title">NutriPet • ตอนนี้</div>
+        <div class="lock-notif-msg">⏰ คาบแลปอีก 60 นาที! ร้าน Healthy Bites ห่างไป 320 ม. — เดิน 4 นาทีถึง</div>
+      </div>
+    </div>
+    <div class="lock-notif" style="animation-delay:0.1s">
+      <div class="lock-notif-icon">🥗</div>
+      <div class="lock-notif-content">
+        <div class="lock-notif-title">NutriPet • 5 นาทีที่แล้ว</div>
+        <div class="lock-notif-msg">วันนี้คุณยังขาดผัก ลองสลัดอกไก่ย่าง ฿95 — ใกล้คุณที่สุด</div>
+      </div>
+    </div>
+    <div class="lock-notif" style="animation-delay:0.2s">
+      <div class="lock-notif-icon">⚠️</div>
+      <div class="lock-notif-content">
+        <div class="lock-notif-title">การแจ้งเตือนสุขภาพ • 2 ชม.ที่แล้ว</div>
+        <div class="lock-notif-msg">น้ำตาลวันนี้สูง (42 ก.) งดชานมไข่มุก ลองน้ำมะนาวแทน!</div>
+      </div>
+    </div>
+    <div class="lock-notif" style="animation-delay:0.3s">
+      <div class="lock-notif-icon">🐶</div>
+      <div class="lock-notif-content">
+        <div class="lock-notif-title">บัดดี้ • 3 ชม.ที่แล้ว</div>
+        <div class="lock-notif-msg">สัปดาห์นี้กินผัดกะเพรา 3 ครั้งแล้ว ลองร้าน Bowl & Soul แทนดีไหม?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== ALERT MODAL =================== -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="alert-icon">🐶</div>
+    <div class="alert-title">บัดดี้มีอะไรจะบอก!</div>
+    <div class="alert-msg">วันนี้คุณยังขาด <b>ผัก</b> และคาบเรียนเริ่มในอีก 60 นาที ใกล้คุณมีร้าน <b>Healthy Bites</b> ห่างไป 320 ม. — เดิน 4 นาทีถึง</div>
+    <div class="alert-actions">
+      <button class="btn btn-secondary" onclick="closeAlert()">ไว้ทีหลัง</button>
+      <button class="btn btn-primary" onclick="closeAlert();navTo('map')">เปิดแผนที่</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ================= USER PROFILE STATE ================= */
+const userProfile = {
+  name: 'อเล็กซ์',
+  gender: 'ชาย',
+  age: 21,
+  weight: 65,
+  height: 172,
+  goal: 'ควบคุมน้ำหนัก',
+  activity: '1-2 ครั้ง/สัปดาห์',
+  budget: 150
+};
+
+/* ================= MOCK DATA ================= */
+const restaurantPosts = [
+  {
+    id: 1, name: 'Healthy Bites', verified: true, avatar: '🥗',
+    distance: 320, walkMin: 4, bikeMin: 1,
+    health: 'green', healthLabel: 'สุขภาพดี', score: 92,
+    desc: 'ร้านอาหารเพื่อสุขภาพย่านสยาม โปรตีนสูง ผักสด ไม่ใส่ผงชูรส 💚',
+    promo: '🎉 ลด 15% สำหรับนักศึกษา (จ.-ศ. 11:00-14:00)',
+    likes: 1248, comments: 87, avgPrice: '฿85-150', rating: 4.8,
+    hours: '🟢 เปิดอยู่ • ปิด 22:00 น.',
+    tags: ['โปรตีนสูง','ไขมันต่ำ','ป้องกัน NCDs'],
+    pinPos: {x:38, y:32}, bg: 'linear-gradient(135deg,#DCFCE7,#BBF7D0)',
+    photos: [
+      {emo:'🥗', label:'ร้านอาหาร', bg:'linear-gradient(135deg,#DCFCE7,#BBF7D0)'},
+      {emo:'🍗', label:'เมนูยอดนิยม', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+      {emo:'🥬', label:'เมนูสุขภาพ', bg:'linear-gradient(135deg,#D1FAE5,#A7F3D0)'},
+      {emo:'🏠', label:'บรรยากาศร้าน', bg:'linear-gradient(135deg,#E0E7FF,#C7D2FE)'},
+      {emo:'🎉', label:'โปรโมชั่น', bg:'linear-gradient(135deg,#FCE7F3,#FBCFE8)'},
+    ]
+  },
+  {
+    id: 2, name: 'ป้าอ้อยตำมือ', verified: false, avatar: '🌶️',
+    distance: 480, walkMin: 6, bikeMin: 2,
+    health: 'yellow', healthLabel: 'พอใช้', score: 72,
+    desc: 'ส้มตำ-ลาบ-น้ำตก รสจัดจ้าน ราคานักศึกษา ผักเยอะ ทำสด ๆ ทุกจาน',
+    promo: '🌶️ ส้มตำไก่ย่าง ลด ฿10 ทั้งวัน',
+    likes: 892, comments: 124, avgPrice: '฿40-90', rating: 4.6,
+    hours: '🟢 เปิดอยู่ • ปิด 21:00 น.',
+    tags: ['คาร์บต่ำ','โปรตีนสูง','รสจัด'],
+    pinPos: {x:68, y:28}, bg: 'linear-gradient(135deg,#FEE2E2,#FECACA)',
+    photos: [
+      {emo:'🥗', label:'ร้านอาหาร', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+      {emo:'🌶️', label:'ส้มตำไทย', bg:'linear-gradient(135deg,#FEF3C7,#FDE68A)'},
+      {emo:'🍗', label:'ไก่ย่าง', bg:'linear-gradient(135deg,#FED7AA,#FDBA74)'},
+      {emo:'🥩', label:'ลาบหมู', bg:'linear-gradient(135deg,#FECACA,#FCA5A5)'},
+    ]
+  },
+  {
+    id: 3, name: 'Sushi Express', verified: true, avatar: '🍣',
+    distance: 750, walkMin: 9, bikeMin: 3,
+    health: 'green', healthLabel: 'สุขภาพดี', score: 85,
+    desc: 'ซูชิสไตล์ญี่ปุ่นแท้ ใช้ปลาแซลมอนนำเข้า โอเมก้า-3 สูง 🍣',
+    promo: '🎁 ซื้อเซต A ฟรีน้ำเขียว',
+    likes: 2103, comments: 215, avgPrice: '฿120-280', rating: 4.7,
+    hours: '🟢 เปิดอยู่ • ปิด 22:00 น.',
+    tags: ['โปรตีนสูง','โอเมก้า-3','อาหารญี่ปุ่น'],
+    pinPos: {x:25, y:70}, bg: 'linear-gradient(135deg,#FCE7F3,#FBCFE8)',
+    photos: [
+      {emo:'🍣', label:'ร้านอาหาร', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+      {emo:'🍱', label:'เซตยอดนิยม', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+      {emo:'🐟', label:'แซลมอนสด', bg:'linear-gradient(135deg,#FCE7F3,#FBCFE8)'},
+      {emo:'🍵', label:'บรรยากาศร้าน', bg:'linear-gradient(135deg,#D1FAE5,#A7F3D0)'},
+    ]
+  },
+  {
+    id: 4, name: 'ก๋วยเตี๋ยวเรือลุงทอง', verified: false, avatar: '🍜',
+    distance: 410, walkMin: 5, bikeMin: 2,
+    health: 'yellow', healthLabel: 'พอใช้', score: 68,
+    desc: 'ก๋วยเตี๋ยวเรือต้นตำรับ น้ำซุปเข้มข้น 25 ปี ราคานักศึกษาสบายกระเป๋า',
+    promo: '🍜 5 ชาม ฿100 (ชามละ ฿20!)',
+    likes: 654, comments: 167, avgPrice: '฿20-45', rating: 4.5,
+    hours: '🟢 เปิดอยู่ • ปิด 20:00 น.',
+    tags: ['งบประหยัด','รสจัด'],
+    pinPos: {x:72, y:62}, bg: 'linear-gradient(135deg,#FEF3C7,#FED7AA)',
+    photos: [
+      {emo:'🍜', label:'ร้านอาหาร', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+      {emo:'🥣', label:'ก๋วยเตี๋ยวเรือ', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+      {emo:'🥢', label:'บรรยากาศร้าน', bg:'linear-gradient(135deg,#E0E7FF,#C7D2FE)'},
+    ]
+  },
+  {
+    id: 5, name: 'Bowl & Soul', verified: true, avatar: '🥣',
+    distance: 580, walkMin: 7, bikeMin: 2,
+    health: 'green', healthLabel: 'สุขภาพดี', score: 88,
+    desc: 'Buddha Bowl, Quinoa, อาหารคลีน เหมาะกับสายฟิตเนส 💪',
+    promo: '💪 หลังออกกำลังกาย ลด 10%',
+    likes: 1567, comments: 98, avgPrice: '฿120-180', rating: 4.9,
+    hours: '🟢 เปิดอยู่ • ปิด 21:00 น.',
+    tags: ['เพิ่มกล้าม','ไฟเบอร์สูง','คลีน'],
+    pinPos: {x:18, y:45}, bg: 'linear-gradient(135deg,#D1FAE5,#A7F3D0)',
+    photos: [
+      {emo:'🥣', label:'ร้านอาหาร', bg:'linear-gradient(135deg,#DCFCE7,#BBF7D0)'},
+      {emo:'🥗', label:'Quinoa Bowl', bg:'linear-gradient(135deg,#FEF3C7,#FDE68A)'},
+      {emo:'🍎', label:'เมนูสุขภาพ', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+      {emo:'☘️', label:'บรรยากาศร้าน', bg:'linear-gradient(135deg,#D1FAE5,#A7F3D0)'},
+      {emo:'💪', label:'โปรโมชั่น', bg:'linear-gradient(135deg,#FED7AA,#FDBA74)'},
+    ]
+  },
+  {
+    id: 6, name: 'ชานมไข่มุกแม่ลูกอ่อน', verified: false, avatar: '🧋',
+    distance: 180, walkMin: 2, bikeMin: 1,
+    health: 'red', healthLabel: 'น้ำตาลสูง', score: 38,
+    desc: 'ชานมไข่มุกสไตล์ไต้หวัน ปรับหวานได้ มีสูตร 0% และ 25%',
+    promo: '🧋 ซื้อ 2 แถม 1 (เฉพาะวันพุธ)',
+    likes: 3201, comments: 412, avgPrice: '฿35-65', rating: 4.4,
+    hours: '🟢 เปิดอยู่ • ปิด 22:00 น.',
+    tags: ['เครื่องดื่ม','ของหวาน'],
+    pinPos: {x:55, y:78}, bg: 'linear-gradient(135deg,#FEF3C7,#FDE68A)',
+    photos: [
+      {emo:'🧋', label:'เมนูยอดนิยม', bg:'linear-gradient(135deg,#FEF3C7,#FDE68A)'},
+      {emo:'🥤', label:'ชาเย็น', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+      {emo:'☕', label:'บรรยากาศร้าน', bg:'linear-gradient(135deg,#FED7AA,#FDBA74)'},
+    ]
+  }
+];
+
+const menuItems = {
+  1: [
+    {n:'สลัดอกไก่ย่าง', d:'อกไก่ย่าง ผักสด ไข่ต้ม ซอสน้ำใส', p:95, score:92, h:'green', e:'🥗', bg:'linear-gradient(135deg,#DCFCE7,#BBF7D0)'},
+    {n:'ปลาแซลมอนย่าง', d:'แซลมอนนอร์เวย์ย่าง ข้าวกล้อง ผักนึ่ง', p:185, score:90, h:'green', e:'🐟', bg:'linear-gradient(135deg,#FCE7F3,#FBCFE8)'},
+    {n:'อกไก่นึ่ง+ควินัว', d:'โปรตีนสูง คาร์บดี ไฟเบอร์เยอะ', p:120, score:95, h:'green', e:'🍗', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+    {n:'ผัดผักรวมเต้าหู้', d:'ผักหลากชนิด เต้าหู้แข็ง น้ำมันน้อย', p:80, score:88, h:'green', e:'🥬', bg:'linear-gradient(135deg,#D1FAE5,#A7F3D0)'},
+    {n:'น้ำผลไม้คั้นสด', d:'แอปเปิ้ล แครอท ขิง', p:65, score:78, h:'yellow', e:'🥤', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+  ],
+  2: [
+    {n:'ส้มตำไทย', d:'มะละกอ ถั่วฝักยาว มะเขือเทศ', p:50, score:75, h:'yellow', e:'🥗', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+    {n:'ไก่ย่าง 1/2 ตัว', d:'ไก่บ้านย่างถ่าน รสชาติเด็ด', p:90, score:70, h:'yellow', e:'🍗', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+    {n:'ลาบหมู', d:'หมูสับ สมุนไพรไทย ข้าวคั่ว', p:60, score:68, h:'yellow', e:'🥩', bg:'linear-gradient(135deg,#FED7AA,#FDBA74)'},
+    {n:'น้ำตกหมู', d:'หมูย่างหั่น สะระแหน่ ผักสด', p:65, score:72, h:'yellow', e:'🥩', bg:'linear-gradient(135deg,#FECACA,#FCA5A5)'},
+  ],
+  3: [
+    {n:'ซูชิเซตแซลมอน', d:'แซลมอน 8 คำ ทูน่า 4 คำ', p:259, score:85, h:'green', e:'🍣', bg:'linear-gradient(135deg,#FCE7F3,#FBCFE8)'},
+    {n:'ข้าวหน้าปลาดิบ', d:'ปลาแซลมอน ทูน่า ข้าวซูชิ', p:189, score:82, h:'green', e:'🍱', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+    {n:'มิโซะซุป', d:'ซุปเต้าเจี้ยว เต้าหู้ สาหร่าย', p:45, score:78, h:'green', e:'🍵', bg:'linear-gradient(135deg,#D1FAE5,#A7F3D0)'},
+  ],
+  4: [
+    {n:'ก๋วยเตี๋ยวเรือ', d:'น้ำซุปเข้มข้น เนื้อ/หมู ผักบุ้ง', p:25, score:65, h:'yellow', e:'🍜', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+    {n:'เกาเหลาเลือดหมู', d:'น้ำซุปใส เลือดหมู ลูกชิ้น', p:35, score:70, h:'yellow', e:'🥣', bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+  ],
+  5: [
+    {n:'Quinoa Buddha Bowl', d:'ควินัว อะโวคาโด ไก่ย่าง ผักรวม', p:159, score:94, h:'green', e:'🥣', bg:'linear-gradient(135deg,#DCFCE7,#BBF7D0)'},
+    {n:'Power Smoothie Bowl', d:'กล้วย เบอร์รี่ กราโนล่า เมล็ดเจีย', p:139, score:88, h:'green', e:'🍓', bg:'linear-gradient(135deg,#FCE7F3,#FBCFE8)'},
+    {n:'Grilled Tofu Bowl', d:'เต้าหู้ย่าง บร็อกโคลี่ ข้าวกล้อง', p:129, score:90, h:'green', e:'🥗', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+  ],
+  6: [
+    {n:'ชานมไข่มุก (50%)', d:'ชาดำผสมนม ไข่มุกสด หวานน้อย', p:55, score:42, h:'red', e:'🧋', bg:'linear-gradient(135deg,#FEF3C7,#FDE68A)'},
+    {n:'ชาเขียวมัทฉะ (0%)', d:'มัทฉะแท้ ไม่หวาน', p:65, score:65, h:'yellow', e:'🍵', bg:'linear-gradient(135deg,#D1FAE5,#A7F3D0)'},
+    {n:'น้ำมะนาวโซดา', d:'มะนาวสด โซดา ไม่ใส่น้ำตาล', p:45, score:78, h:'green', e:'🍋', bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+  ]
+};
+
+const reviewsData = [
+  {u:'มินท์ K.', e:'🐶', date:'14 มี.ค. 2568', rating:5, text:'อร่อยมาก! สลัดอกไก่ย่างฟิตหุ่นได้จริง ๆ พนักงานก็น่ารัก จะกลับมาอีกแน่นอน 💚', photos:['🥗','🍗']},
+  {u:'ป๊อป S.', e:'🦊', date:'12 มี.ค. 2568', rating:5, text:'ในฐานะคนคุมน้ำหนัก ร้านนี้ตอบโจทย์มาก แคลฯ ชัดเจน รสชาติอร่อย ไม่จืดเลย', photos:['🥗']},
+  {u:'นัท T.', e:'🐰', date:'10 มี.ค. 2568', rating:4, text:'อาหารดีต่อสุขภาพ แต่ราคาสำหรับนักศึกษาสูงไปนิด อยากให้มีโปรโมชั่นบ่อย ๆ', photos:[]},
+  {u:'บีม L.', e:'🐱', date:'8 มี.ค. 2568', rating:5, text:'มาทุกวันหลัง gym ได้โปรตีน 30g+ สบายๆ คุ้มมาก แนะนำเลย!', photos:['💪','🥗']},
+];
+
+const discoverList = [
+  {id:1,n:'Healthy Bites',e:'🥗',m:'สลัด, โบวล์',p:'฿฿',d:'320 ม. • เดิน 4 นาที',tags:[{l:'โปรตีนสูง',c:'green'},{l:'ไขมันต่ำ',c:'green'}],bg:'linear-gradient(135deg,#DCFCE7,#BBF7D0)'},
+  {id:2,n:'ป้าอ้อยตำมือ',e:'🌶️',m:'อาหารอีสาน',p:'฿',d:'480 ม. • เดิน 6 นาที',tags:[{l:'รสจัด',c:''},{l:'งบประหยัด',c:'yellow'}],bg:'linear-gradient(135deg,#FEE2E2,#FECACA)'},
+  {id:3,n:'Sushi Express',e:'🍣',m:'อาหารญี่ปุ่น',p:'฿฿',d:'750 ม. • เดิน 9 นาที',tags:[{l:'โอเมก้า-3',c:'green'}],bg:'linear-gradient(135deg,#FCE7F3,#FBCFE8)'},
+  {id:4,n:'ก๋วยเตี๋ยวเรือลุงทอง',e:'🍜',m:'ก๋วยเตี๋ยว',p:'฿',d:'410 ม. • เดิน 5 นาที',tags:[{l:'งบประหยัด',c:'yellow'}],bg:'linear-gradient(135deg,#FEF3C7,#FED7AA)'},
+  {id:5,n:'Bowl & Soul',e:'🥣',m:'อาหารคลีน',p:'฿฿',d:'580 ม. • เดิน 7 นาที',tags:[{l:'เพิ่มกล้าม',c:'green'},{l:'ไฟเบอร์สูง',c:'green'}],bg:'linear-gradient(135deg,#D1FAE5,#A7F3D0)'},
+];
+
+const favRestaurants = [
+  {id:1,n:'Healthy Bites',e:'🥗',v:'18 ครั้ง'},
+  {id:5,n:'Bowl & Soul',e:'🥣',v:'12 ครั้ง'},
+];
+const freqRestaurants = [
+  {id:4,n:'ก๋วยเตี๋ยวเรือลุงทอง',e:'🍜',v:'8 ครั้ง สัปดาห์นี้'},
+  {id:2,n:'ป้าอ้อยตำมือ',e:'🌶️',v:'5 ครั้ง สัปดาห์นี้'},
+];
+
+/* ================= NAVIGATION ================= */
+const navItems = [
+  {id:'home',icon:'🏠',label:'หน้าแรก'},
+  {id:'discover',icon:'🔍',label:'ค้นหา'},
+  {id:'map',icon:'🗺️',label:'แผนที่'},
+  {id:'nutrition',icon:'📊',label:'โภชนาการ'},
+  {id:'profile',icon:'👤',label:'โปรไฟล์'}
+];
+
+function buildBottomNav() {
+  document.querySelectorAll('.bottom-nav').forEach(nav => {
+    nav.innerHTML = navItems.map(n => `
+      <button class="nav-item" data-nav="${n.id}" onclick="navTo('${n.id}')">
+        <span class="nav-icon">${n.icon}</span>
+        <span class="nav-label">${n.label}</span>
+      </button>
+    `).join('');
+  });
+}
+
+function navTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.nav === id);
+  });
+  document.querySelectorAll('.feed-content,.page-content,.detail-content').forEach(el => el.scrollTop = 0);
+}
+
+function goToOnboarding(){ navTo('onboarding'); }
+
+/* ================= ONBOARDING ================= */
+let obStep = 1;
+const totalSteps = 7;
+function selectChoice(el){
+  el.parentElement.querySelectorAll('.choice, .choice-row').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function nextOnboarding(){
+  // Save data per step
+  if (obStep === 1) userProfile.name = document.getElementById('obName').value || 'อเล็กซ์';
+  if (obStep === 2) {
+    const sel = document.querySelector('.ob-step[data-step="2"] .choice.selected');
+    userProfile.gender = sel ? sel.querySelector('.choice-label').textContent : 'ชาย';
+    userProfile.age = parseInt(document.getElementById('obAge').value) || 21;
+  }
+  if (obStep === 3) {
+    userProfile.weight = parseFloat(document.getElementById('obWeight').value) || 65;
+    userProfile.height = parseFloat(document.getElementById('obHeight').value) || 172;
+  }
+  if (obStep === 4) {
+    const sel = document.querySelector('.ob-step[data-step="4"] .choice-row.selected');
+    if (sel) userProfile.goal = sel.querySelector('b').textContent;
+  }
+  if (obStep === 5) {
+    const sel = document.querySelector('.ob-step[data-step="5"] .choice-row.selected');
+    if (sel) userProfile.activity = sel.querySelector('b').textContent;
+  }
+  if (obStep === 6) {
+    userProfile.budget = parseInt(document.getElementById('budgetVal').textContent.replace('฿','')) || 150;
+    calculateBMI();
+  }
+
+  if (obStep < totalSteps){
+    document.querySelector(`.ob-step[data-step="${obStep}"]`).classList.remove('active');
+    obStep++;
+    document.querySelector(`.ob-step[data-step="${obStep}"]`).classList.add('active');
+    document.querySelectorAll('.ob-progress div').forEach((d,i) => {
+      d.classList.toggle('done', i < obStep);
+    });
+    if (obStep === totalSteps) document.getElementById('obBtn').textContent = 'เริ่มใช้งาน 🚀';
+    else document.getElementById('obBtn').textContent = 'ถัดไป';
+  } else {
+    applyProfileToUI();
+    navTo('home');
+    setTimeout(showAlert, 1800);
+  }
+}
+
+function calculateBMI(){
+  const w = userProfile.weight, h = userProfile.height/100;
+  const bmi = w/(h*h);
+  document.getElementById('bmiNum').textContent = bmi.toFixed(1);
+  let status = '', emoji = '✨';
+  if (bmi < 18.5) { status = 'น้ำหนักน้อย'; emoji = '🌱'; }
+  else if (bmi < 23) { status = 'น้ำหนักอยู่ในเกณฑ์ดี'; emoji = '✨'; }
+  else if (bmi < 25) { status = 'น้ำหนักเกินเล็กน้อย'; emoji = '⚠️'; }
+  else { status = 'น้ำหนักเกินเกณฑ์'; emoji = '⚠️'; }
+  document.getElementById('bmiStatus').textContent = status + ' ' + emoji;
+  // Healthy weight range based on BMI 18.5-22.9
+  const minW = (18.5 * h * h).toFixed(0);
+  const maxW = (22.9 * h * h).toFixed(0);
+  document.getElementById('bmiRange').textContent = `${minW}-${maxW} กก.`;
+  // Protein recommendation: ~1.2g per kg
+  const protein = Math.round(w * 1.2);
+  document.getElementById('bmiProtein').textContent = `~${protein} ก.`;
+}
+
+function applyProfileToUI(){
+  document.getElementById('profileName').textContent = userProfile.name;
+  document.getElementById('profileWeight').innerHTML = userProfile.weight + ' <span style="font-size:11px;color:var(--text-soft)">กก.</span>';
+  document.getElementById('profileHeight').innerHTML = userProfile.height + ' <span style="font-size:11px;color:var(--text-soft)">ซม.</span>';
+  const bmi = userProfile.weight / Math.pow(userProfile.height/100,2);
+  document.getElementById('profileBmi').textContent = bmi.toFixed(1);
+  document.getElementById('profileGoal').textContent = userProfile.goal;
+}
+
+/* ================= RENDER FEED ================= */
+function renderRestaurantPosts(){
+  const lightMap = {green:'light-green', yellow:'light-yellow', red:'light-red'};
+  document.getElementById('restaurantPosts').innerHTML = restaurantPosts.map((r, idx) => `
+    <div class="rest-post">
+      <div class="rest-post-header" onclick="openRestaurant(${r.id})">
+        <div class="rest-post-avatar">${r.avatar}</div>
+        <div class="rest-post-info">
+          <div class="rest-post-name">${r.name} ${r.verified?'<span class="verified">✓</span>':''}</div>
+          <div class="rest-post-meta">
+            <span>📍 ${r.distance} ม.</span>
+            <span class="dot-sep"></span>
+            <span>🚶 ${r.walkMin} นาที</span>
+            <span class="dot-sep"></span>
+            <span>${r.avgPrice}</span>
+          </div>
+        </div>
+        <span style="color:var(--text-light);font-size:20px">⋯</span>
+      </div>
+
+      <div class="carousel" data-carousel="${r.id}" onclick="openRestaurant(${r.id})">
+        <div class="health-badge"><span class="light ${lightMap[r.health]}"></span>${r.healthLabel} ${r.score}</div>
+        <div class="carousel-counter"><span class="cur">1</span>/${r.photos.length}</div>
+        <div class="carousel-track" style="width:${r.photos.length*100}%">
+          ${r.photos.map(p => `
+            <div class="carousel-slide" style="background:${p.bg};width:${100/r.photos.length}%">
+              ${p.emo}
+              <div class="carousel-label">${p.label}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="carousel-dots">
+          ${r.photos.map((_,i) => `<div class="carousel-dot${i===0?' active':''}"></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="rest-post-actions">
+        <span onclick="likePost(this,event)">🤍</span>
+        <span onclick="event.stopPropagation()">💬</span>
+        <span onclick="event.stopPropagation()">↗️</span>
+        <span class="save" onclick="savePost(this,event)">🔖</span>
+      </div>
+      <div class="rest-post-likes">${r.likes.toLocaleString()} ถูกใจ • ${r.comments} รีวิว</div>
+      <div class="rest-post-body">
+        <b>${r.name}</b> ${r.desc}
+        <div class="health-meta-row">
+          ${r.tags.map(t => `<span class="health-tag green">${t}</span>`).join('')}
+        </div>
+        <div class="promo-badge">${r.promo}</div>
+        <div class="action-row-btns">
+          <button class="map-btn" onclick="openMapForRestaurant(${r.id})">🗺️ ดูบนแผนที่</button>
+          <button class="view-btn" onclick="openRestaurant(${r.id})">เข้าชมร้าน →</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.carousel').forEach(setupCarousel);
+}
+
+function setupCarousel(el){
+  const track = el.querySelector('.carousel-track');
+  const dots = el.querySelectorAll('.carousel-dot');
+  const counter = el.querySelector('.cur');
+  const total = dots.length;
+  let idx = 0;
+  let startX = 0, currentX = 0, dragging = false;
+
+  function update(){
+    track.style.transform = `translateX(-${(idx*100)/total}%)`;
+    dots.forEach((d,i)=>d.classList.toggle('active', i===idx));
+    if (counter) counter.textContent = idx+1;
+  }
+
+  el.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX; dragging = true;
+    track.style.transition = 'none';
+  }, {passive:true});
+  el.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    currentX = e.touches[0].clientX;
+    track.style.transform = `translateX(calc(-${(idx*100)/total}% + ${currentX-startX}px))`;
+  }, {passive:true});
+  el.addEventListener('touchend', () => {
+    if (!dragging) return; dragging = false;
+    track.style.transition = '';
+    const diff = currentX - startX;
+    if (Math.abs(diff) > 50){
+      if (diff < 0 && idx < total-1) idx++;
+      else if (diff > 0 && idx > 0) idx--;
+    }
+    update();
+  });
+  el.addEventListener('mousedown', e => {
+    startX = e.clientX; dragging = true;
+    track.style.transition = 'none'; e.preventDefault();
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    currentX = e.clientX;
+    track.style.transform = `translateX(calc(-${(idx*100)/total}% + ${currentX-startX}px))`;
+  });
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return; dragging = false;
+    track.style.transition = '';
+    const diff = currentX - startX;
+    if (Math.abs(diff) > 50){
+      if (diff < 0 && idx < total-1) idx++;
+      else if (diff > 0 && idx > 0) idx--;
+    }
+    update();
+  });
+}
+
+function likePost(el, ev){
+  ev.stopPropagation();
+  if (el.textContent === '🤍'){ el.textContent = '❤️'; el.style.transform='scale(1.3)'; setTimeout(()=>el.style.transform='',200);}
+  else el.textContent = '🤍';
+}
+function savePost(el, ev){
+  ev.stopPropagation();
+  el.textContent = el.textContent === '🔖' ? '📌' : '🔖';
+}
+
+/* ================= DISCOVER ================= */
+function renderDiscoverList(){
+  document.getElementById('restaurantList').innerHTML = discoverList.map(r => `
+    <div class="restaurant-card" onclick="openRestaurant(${r.id})">
+      <div class="rest-img-sm" style="background:${r.bg}">${r.e}</div>
+      <div class="rest-info-sm">
+        <div class="rest-name-sm">${r.n}</div>
+        <div class="rest-meta-sm">${r.m} • ${r.p} • ${r.d}</div>
+        <div class="rest-tags-sm">
+          ${r.tags.map(t => `<span class="health-tag ${t.c}">${t.l}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function surpriseMe(){
+  const r = restaurantPosts[Math.floor(Math.random()*restaurantPosts.length)];
+  openRestaurant(r.id);
+}
+
+/* ================= MAP ================= */
+function renderMapPins(){
+  const container = document.getElementById('mapPins');
+  container.innerHTML = restaurantPosts.map(r => `
+    <div class="map-pin ${r.health}" data-id="${r.id}"
+         style="left:${r.pinPos.x}%;top:${r.pinPos.y}%"
+         onclick="selectMapPin(${r.id})">
+      <div class="pin-emo">${r.avatar}</div>
+    </div>
+  `).join('');
+}
+
+let currentMapId = 1;
+function selectMapPin(id){
+  currentMapId = id;
+  const r = restaurantPosts.find(x => x.id === id);
+  if (!r) return;
+
+  // Highlight pin
+  document.querySelectorAll('.map-pin').forEach(p => p.classList.remove('selected'));
+  document.querySelector(`.map-pin[data-id="${id}"]`)?.classList.add('selected');
+
+  // Fill preview card
+  document.getElementById('mpName').textContent = r.name;
+  document.getElementById('mpRating').textContent = r.rating;
+  document.getElementById('mpScore').textContent = r.score;
+  document.getElementById('mpHours').textContent = r.hours;
+  document.getElementById('mpDist').textContent = r.distance + ' ม.';
+  document.getElementById('mpWalk').textContent = r.walkMin + ' นาที';
+  document.getElementById('mpBike').textContent = r.bikeMin + ' นาที';
+  document.getElementById('mpPromo').textContent = r.promo;
+  document.getElementById('mpEmo').textContent = r.avatar;
+  document.getElementById('mpEmo').style.background = r.bg;
+
+  // Show preview
+  document.getElementById('mapPreview').classList.add('active');
+  document.getElementById('mapLegend').style.display = 'none';
+
+  // Hide route bar if shown
+  closeRoute();
+}
+
+function closeMapPreview(){
+  document.getElementById('mapPreview').classList.remove('active');
+  document.getElementById('mapLegend').style.display = 'flex';
+  document.querySelectorAll('.map-pin').forEach(p => p.classList.remove('selected'));
+  closeRoute();
+}
+
+function showRoute(){
+  const r = restaurantPosts.find(x => x.id === currentMapId);
+  if (!r) return;
+  // Show route info bar
+  document.getElementById('routeName').textContent = '→ ' + r.name;
+  document.getElementById('routeDist').textContent = r.distance + ' ม.';
+  document.getElementById('routeWalk').textContent = '🚶 ' + r.walkMin + ' นาที';
+  document.getElementById('routeBike').textContent = '🚲 ' + r.bikeMin + ' นาที';
+  document.getElementById('routeBar').classList.add('active');
+
+  // Draw SVG path from user (50%, 50%) to pin
+  const svg = document.getElementById('routeSvg');
+  const path = document.getElementById('routePath');
+  const container = document.querySelector('.map-container');
+  const w = container.offsetWidth;
+  const h = container.offsetHeight;
+  const x1 = w/2, y1 = h/2;
+  const x2 = (r.pinPos.x/100)*w;
+  const y2 = (r.pinPos.y/100)*h;
+  // Curve via control point
+  const cx = (x1+x2)/2 + (Math.random()*30-15);
+  const cy = (y1+y2)/2 - 40;
+  path.setAttribute('d', `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
+  svg.style.display = 'block';
+}
+
+function closeRoute(){
+  document.getElementById('routeBar').classList.remove('active');
+  document.getElementById('routeSvg').style.display = 'none';
+}
+
+function goToCurrentRestaurant(){
+  openRestaurant(currentMapId);
+}
+
+function openMapForRestaurant(id){
+  navTo('map');
+  setTimeout(() => selectMapPin(id), 300);
+}
+function openMapForCurrent(){
+  openMapForRestaurant(currentRestaurantId);
+}
+
+/* ================= RESTAURANT DETAIL ================= */
+let currentRestaurantId = 1;
+function openRestaurant(id){
+  currentRestaurantId = id;
+  currentMapId = id;
+  const r = restaurantPosts.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('detailName').textContent = r.name;
+  document.getElementById('detailRating').textContent = r.rating;
+  document.getElementById('detailPrice').textContent = r.avgPrice;
+  document.getElementById('detailHours').textContent = r.hours;
+  document.getElementById('detailDesc').textContent = r.desc;
+  document.getElementById('detailDist').textContent = r.distance + ' ม.';
+  document.getElementById('detailWalk').textContent = r.walkMin + ' นาที';
+  document.getElementById('detailBike').textContent = r.bikeMin + ' นาที';
+
+  const cover = document.getElementById('detailCover');
+  cover.innerHTML = r.photos[0].emo + '<button class="detail-back" onclick="navTo(\'home\')">←</button><button class="detail-share">↗</button>';
+  cover.style.background = r.photos[0].bg;
+
+  // Promo
+  document.getElementById('detailPromoBox').querySelector('.detail-promo-text').innerHTML = `<b>โปรโมชั่น!</b> ${r.promo.replace(/^[^\s]+\s/,'')}`;
+
+  renderMenuList(id);
+  renderReviews();
+  document.querySelectorAll('#restaurant .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'menu'));
+  document.querySelectorAll('#restaurant .tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-menu').classList.add('active');
+  navTo('restaurant');
+}
+
+function renderMenuList(id){
+  const items = menuItems[id] || menuItems[1];
+  const lightMap = {green:'#22C55E', yellow:'#FACC15', red:'#EF4444'};
+  document.getElementById('tab-menu').innerHTML = items.map(m => `
+    <div class="menu-card" onclick="openMenuDetail('${m.n.replace(/'/g,'&apos;')}','${m.d.replace(/'/g,'&apos;')}',${m.p},${m.score},'${m.h}','${m.e}','${m.bg}')">
+      <div class="menu-img" style="background:${m.bg}">
+        ${m.e}
+        <div class="light" style="background:${lightMap[m.h]}"></div>
+      </div>
+      <div class="menu-info">
+        <div class="menu-name">${m.n}</div>
+        <div class="menu-desc">${m.d}</div>
+        <div class="menu-price-row">
+          <div class="menu-price">฿${m.p}</div>
+          <div class="menu-score">คะแนนสุขภาพ ${m.score}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderReviews(){
+  document.getElementById('reviewList').innerHTML = reviewsData.map(rv => `
+    <div class="review-item">
+      <div class="review-head">
+        <div class="review-avatar">${rv.e}</div>
+        <div class="review-user">
+          <div class="review-name">${rv.u}</div>
+          <div class="review-date">${rv.date}</div>
+        </div>
+        <div class="review-stars-sm">${'★'.repeat(rv.rating)}${'☆'.repeat(5-rv.rating)}</div>
+      </div>
+      <div class="review-text">${rv.text}</div>
+      ${rv.photos.length ? `<div class="review-photos">${rv.photos.map(p => `<div class="review-photo">${p}</div>`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function switchTab(el){
+  document.querySelectorAll('#restaurant .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#restaurant .tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + el.dataset.tab).classList.add('active');
+}
+
+/* ================= MENU DETAIL ================= */
+function openMenuDetail(name, desc, price, score, health, emo, bg){
+  document.getElementById('mdName').textContent = name;
+  document.getElementById('mdRest').textContent = restaurantPosts.find(x => x.id === currentRestaurantId)?.name || '';
+  document.getElementById('mdPrice').textContent = '฿' + price;
+  document.getElementById('mdDesc').textContent = desc;
+  const hero = document.getElementById('menuHero');
+  hero.innerHTML = emo + '<button class="detail-back" onclick="navTo(\'restaurant\')">←</button>';
+  hero.style.background = bg;
+  navTo('menuDetail');
+}
+
+/* ================= PROFILE FAV/FREQ ================= */
+function renderProfileLists(){
+  document.getElementById('favRestList').innerHTML = favRestaurants.map(f => `
+    <div class="restaurant-card" onclick="openRestaurant(${f.id})">
+      <div class="rest-img-sm" style="background:linear-gradient(135deg,#DCFCE7,#BBF7D0)">${f.e}</div>
+      <div class="rest-info-sm">
+        <div class="rest-name-sm">${f.n}</div>
+        <div class="rest-meta-sm">เข้าใช้บริการ ${f.v}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('freqRestList').innerHTML = freqRestaurants.map(f => `
+    <div class="restaurant-card" onclick="openRestaurant(${f.id})">
+      <div class="rest-img-sm" style="background:linear-gradient(135deg,#FEF3C7,#FED7AA)">${f.e}</div>
+      <div class="rest-info-sm">
+        <div class="rest-name-sm">${f.n}</div>
+        <div class="rest-meta-sm">${f.v}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ================= ALERT ================= */
+function showAlert(){ document.getElementById('alertModal').classList.add('active'); }
+function closeAlert(){ document.getElementById('alertModal').classList.remove('active'); }
+
+/* ================= CHIPS ================= */
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('chip')){
+    e.target.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) m.classList.remove('active');
+  });
+});
+
+/* ================= INIT ================= */
+buildBottomNav();
+renderRestaurantPosts();
+renderDiscoverList();
+renderMapPins();
+renderProfileLists();
+
+setTimeout(() => navTo('login'), 2000);
+</script>
+</body>
+</html>
